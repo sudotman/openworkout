@@ -46,7 +46,7 @@ function createMuscleData(exercise) {
 
 function Figure({ side, data }) {
   return (
-    <figure className="muscle-map-figure">
+    <figure className="muscle-map-figure" aria-label={side}>
       <div aria-hidden="true">
         <Body
           data={data}
@@ -59,7 +59,6 @@ function Figure({ side, data }) {
           border="var(--muscle-border)"
         />
       </div>
-      <figcaption>{side}</figcaption>
     </figure>
   )
 }
@@ -79,10 +78,7 @@ export default function ExerciseMuscleMap({ exercise }) {
       transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
     >
       <header className="muscle-map-head">
-        <div>
-          <h3 id={'muscle-map-' + exercise.id}>Muscles worked</h3>
-        </div>
-        <p>Front + back</p>
+        <h3 id={'muscle-map-' + exercise.id}>Muscles worked</h3>
       </header>
 
       <div className="muscle-map-body">
@@ -94,20 +90,16 @@ export default function ExerciseMuscleMap({ exercise }) {
         <div className="muscle-map-key">
           <div>
             <i className="muscle-map-swatch muscle-map-swatch--primary" />
-            <span>PRIMARY</span>
+            <span>Primary</span>
             <strong>{exercise.primaryMuscle}</strong>
           </div>
           <div>
             <i className="muscle-map-swatch muscle-map-swatch--secondary" />
-            <span>ASSISTS</span>
+            <span>Assists</span>
             <strong>{secondaryLabel}</strong>
           </div>
         </div>
       </div>
-
-      <p className="muscle-map-note">
-        A simplified training reference, not a medical illustration.
-      </p>
     </motion.section>
   )
 }

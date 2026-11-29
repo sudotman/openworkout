@@ -334,18 +334,18 @@ export function FocusWorkout({
       { label: 'Pace', value: pace ? formatCardioPace(pace, du).split(' ')[0] : '—' },
     ]
     const state = !set
-      ? 'DONE'
+      ? 'Done'
       : set.completed
-        ? 'LOGGED'
+        ? 'Logged'
         : running
-          ? 'RUNNING'
+          ? 'Running'
           : set.timed && elapsed > 0
-            ? 'PAUSED'
-            : 'READY'
+            ? 'Paused'
+            : 'Ready'
     center = (
       <>
         <span className={'focus-rings-label' + (running ? ' is-live' : '')}>
-          {state}{set && item.sets.length > 1 ? ' · SPLIT ' + (setIndex + 1) : ''}
+          {state}{set && item.sets.length > 1 ? ' · split ' + (setIndex + 1) : ''}
         </span>
         <TimeValue seconds={time} />
         <span className="focus-rings-sub">
@@ -376,17 +376,17 @@ export function FocusWorkout({
     ]
     center = resting ? (
       <>
-        <span className="focus-rings-label">REST</span>
+        <span className="focus-rings-label">Rest</span>
         <strong className="focus-rings-value">{formatDuration(resting.remaining)}</strong>
       </>
     ) : running ? (
       <>
-        <span className="focus-rings-label is-live">HOLD · SET {setIndex + 1}</span>
+        <span className="focus-rings-label is-live">Hold · set {setIndex + 1}</span>
         <TimeValue seconds={elapsed} />
       </>
     ) : set ? (
       <>
-        <span className="focus-rings-label">{set.completed ? 'LOGGED' : 'SET'}</span>
+        <span className="focus-rings-label">{set.completed ? 'Logged' : 'Set'}</span>
         <strong className="focus-rings-value">
           {setIndex + 1}<small>/{item.sets.length}</small>
         </strong>
@@ -394,7 +394,7 @@ export function FocusWorkout({
     ) : (
       <>
         <Check size={34} strokeWidth={2.6} className="focus-rings-check" />
-        <span className="focus-rings-label">{workoutDone ? 'ALL DONE' : 'DONE'}</span>
+        <span className="focus-rings-label">{workoutDone ? 'All done' : 'Done'}</span>
       </>
     )
   }
@@ -423,10 +423,10 @@ export function FocusWorkout({
     work = (
       <>
         <div className="focus-reference">
-          {resting && <b>UP NEXT · SET {setIndex + 1} · </b>}
+          {resting && <b>Up next: set {setIndex + 1} · </b>}
           {previous?.sets?.[setIndex]
-            ? 'LAST TIME ' + previousSetLabel(previous.sets[setIndex], trackingType, baseWeight).replace('×', ' × ')
-            : 'NOTHING LOGGED LAST TIME'}
+            ? 'Last time ' + previousSetLabel(previous.sets[setIndex], trackingType, baseWeight).replace('×', ' × ')
+            : 'Nothing logged last time'}
           {item.progression && !set.completed && (
             <button onClick={() => keepPreviousLoad(item.id)} title="Keep last time's load instead">
               +{formatLoad(item.progression.increment)} today
@@ -435,7 +435,7 @@ export function FocusWorkout({
         </div>
         <div className="focus-steppers">
           <Stepper
-            label={(baseWeight ? '+' : '') + unit.toUpperCase()}
+            label={(baseWeight ? '+' : '') + unit}
             ariaLabel={
               baseWeight ? 'Weight added to a ' + formatLoad(baseWeight) + ' ' + unit + ' base' : 'Weight in ' + unit
             }
@@ -445,7 +445,7 @@ export function FocusWorkout({
           />
           {trackingType === 'distance' ? (
             <Stepper
-              label="METRES"
+              label="Metres"
               value={set.distance ?? ''}
               step={5}
               inputMode="numeric"
@@ -453,7 +453,7 @@ export function FocusWorkout({
             />
           ) : (
             <Stepper
-              label="REPS"
+              label="Reps"
               value={set.reps ?? ''}
               step={1}
               inputMode="numeric"
@@ -479,19 +479,19 @@ export function FocusWorkout({
     work = (
       <>
         <div className="focus-reference">
-          {resting && <b>UP NEXT · SET {setIndex + 1} · </b>}
+          {resting && <b>Up next: set {setIndex + 1} · </b>}
           {running && priorHold
             ? elapsed < priorHold
-              ? <b>{Math.ceil(priorHold - elapsed)}s TO MATCH LAST TIME</b>
-              : <b>+{Math.floor(elapsed - priorHold)}s ON LAST TIME</b>
+              ? <b>{Math.ceil(priorHold - elapsed)}s to match last time</b>
+              : <b>+{Math.floor(elapsed - priorHold)}s on last time</b>
             : priorHold
-              ? 'LAST TIME ' + priorHold + ' SEC'
-              : 'NOTHING LOGGED LAST TIME'}
+              ? 'Last time ' + priorHold + ' sec'
+              : 'Nothing logged last time'}
         </div>
         {!running && (
           <div className="focus-steppers">
             <Stepper
-              label="SECONDS"
+              label="Seconds"
               value={set.duration ?? ''}
               step={5}
               inputMode="numeric"
@@ -549,17 +549,17 @@ export function FocusWorkout({
       const gap = snapshot.distanceKm - (priorDistance * elapsed) / priorTime
       reference = (
         <b>
-          {formatCardioDistance(Math.abs(gap), du)} {du} {gap >= 0 ? 'AHEAD OF' : 'BEHIND'} LAST TIME&rsquo;S PACE
+          {formatCardioDistance(Math.abs(gap), du)} {du} {gap >= 0 ? 'ahead of' : 'behind'} last time&rsquo;s pace
         </b>
       )
     } else if (prior) {
       reference =
-        'LAST TIME ' +
+        'Last time ' +
         formatCardioDistance(priorDistance, du) + ' ' + du +
         ' · ' + formatCardioTime(priorTime) +
         (priorDistance && priorTime ? ' · ' + formatCardioPace(priorTime / priorDistance, du) : '')
     } else {
-      reference = 'FIRST TIME LOGGING THIS'
+      reference = 'First time logging this'
     }
 
     const speedValue = set.speed === '' || set.speed == null ? '' : round(distanceFromKilometers(set.speed, du), 1)
@@ -576,7 +576,7 @@ export function FocusWorkout({
           {runOptions.autoDistance ? (
             <>
               <Stepper
-                label={du.toUpperCase() + '/H'}
+                label={du + '/h'}
                 ariaLabel={'Treadmill speed in ' + du + ' per hour'}
                 value={speedValue}
                 step={0.1}
@@ -584,7 +584,7 @@ export function FocusWorkout({
                 onChange={(value) => changeRunField('speed', value === '' ? '' : distanceToKilometers(value, du))}
               />
               <Stepper
-                label="INCLINE %"
+                label="Incline %"
                 value={set.incline ?? ''}
                 step={0.5}
                 max={30}
@@ -593,7 +593,7 @@ export function FocusWorkout({
             </>
           ) : (
             <Stepper
-              label={du.toUpperCase()}
+              label={du}
               ariaLabel={'Distance in ' + du}
               value={set.distanceKm === '' || set.distanceKm == null ? '' : round(distanceFromKilometers(set.distanceKm, du))}
               step={0.1}
@@ -616,7 +616,7 @@ export function FocusWorkout({
           <div className="focus-details">
             {runOptions.autoDistance && !running && (
               <DetailField
-                label="DISTANCE"
+                label="Distance"
                 suffix={du}
                 step="0.01"
                 value={set.distanceKm === '' || set.distanceKm == null ? '' : round(distanceFromKilometers(set.distanceKm, du), 3)}
@@ -625,9 +625,9 @@ export function FocusWorkout({
                 }
               />
             )}
-            <DetailField label="HEART RATE" suffix="bpm" max="240" value={set.heartRate} onChange={(value) => updateSet(item.id, set.id, 'heartRate', value)} />
-            <DetailField label="CALORIES" suffix="kcal" value={set.calories} onChange={(value) => updateSet(item.id, set.id, 'calories', value)} />
-            <DetailField label="EFFORT" suffix="RPE" step="0.5" max="10" value={set.rpe} onChange={(value) => updateSet(item.id, set.id, 'rpe', value)} />
+            <DetailField label="Heart rate" suffix="bpm" max="240" value={set.heartRate} onChange={(value) => updateSet(item.id, set.id, 'heartRate', value)} />
+            <DetailField label="Calories" suffix="kcal" value={set.calories} onChange={(value) => updateSet(item.id, set.id, 'calories', value)} />
+            <DetailField label="Effort" suffix="RPE" step="0.5" max="10" value={set.rpe} onChange={(value) => updateSet(item.id, set.id, 'rpe', value)} />
           </div>
         )}
 
@@ -727,7 +727,7 @@ export function FocusWorkout({
             >
               <div className="focus-kicker">
                 <span>Exercise {itemIndex + 1} of {exercises.length}</span>
-                {item.supersetId && <span className="superset-mark"><Link2 size={12} /> SUPERSET</span>}
+                {item.supersetId && <span className="superset-mark"><Link2 size={12} /> Superset</span>}
               </div>
               <button className="focus-title" onClick={() => openExercise(item.exerciseId)}>
                 <strong>{exercise?.name || 'Exercise'}</strong>

@@ -1,10 +1,10 @@
 const DAY_MS = 86400000
 
 export const MEAL_SLOTS = [
-  { id: 'breakfast', label: 'Breakfast', window: '6–10 AM' },
-  { id: 'lunch', label: 'Lunch', window: '11 AM–3 PM' },
+  { id: 'breakfast', label: 'Breakfast', window: '6–10 am' },
+  { id: 'lunch', label: 'Lunch', window: '11 am–3 pm' },
   { id: 'snack', label: 'Snack', window: 'Anytime' },
-  { id: 'dinner', label: 'Dinner', window: '5–10 PM' },
+  { id: 'dinner', label: 'Dinner', window: '5–10 pm' },
 ]
 
 export const NUTRIENT_TARGETS = [

@@ -1,18 +1,10 @@
 import {
-  Activity,
   Check,
   ChevronRight,
-  Database,
   Download,
-  Dumbbell,
   FileJson,
-  Palette,
-  ShieldCheck,
-  TimerReset,
   Trash2,
   Upload,
-  Volume2,
-  Zap,
 } from 'lucide-react'
 import { useState } from 'react'
 import { normalizeTheme, THEMES } from '../../data/themes.js'
@@ -38,14 +30,11 @@ export function SettingsSheet({
   const [resetArmed, setResetArmed] = useState(false)
   return (
     <div className="sheet-content settings-sheet">
-      <SheetHeading
-        title="Settings & data"
-      />
+      <SheetHeading title="Settings" />
 
       <section className="setting-section theme-setting">
         <div className="setting-label">
-          <div><Palette size={18} /><span>App theme</span></div>
-          <small>Applied everywhere and saved on this device.</small>
+          <div><span>App theme</span></div>
         </div>
         <div className="theme-picker" role="radiogroup" aria-label="App theme">
           {THEMES.map((theme) => {
@@ -66,7 +55,6 @@ export function SettingsSheet({
                 </span>
                 <span className="theme-option-copy">
                   <strong>{theme.name}</strong>
-                  <small>{theme.description}</small>
                 </span>
                 <span className="theme-option-check" aria-hidden="true">
                   {selected && <Check size={13} strokeWidth={3} />}
@@ -79,7 +67,7 @@ export function SettingsSheet({
 
       <section className="setting-section">
         <div className="setting-label">
-          <div><Dumbbell size={18} /><span>Weight unit</span></div>
+          <div><span>Weight unit</span></div>
           <small>Existing logs are converted automatically.</small>
         </div>
         <div className="segmented-control">
@@ -89,7 +77,7 @@ export function SettingsSheet({
               className={settings.unit === unit ? 'is-active' : ''}
               onClick={() => changeUnit(unit)}
             >
-              {unit.toUpperCase()}
+              {unit}
             </button>
           ))}
         </div>
@@ -97,8 +85,7 @@ export function SettingsSheet({
 
       <section className="setting-section">
         <div className="setting-label">
-          <div><Activity size={18} /><span>Running distance</span></div>
-          <small>Run data stays precise when you switch display units.</small>
+          <div><span>Running distance</span></div>
         </div>
         <div className="segmented-control">
           {['km', 'mi'].map((distanceUnit) => (
@@ -107,7 +94,7 @@ export function SettingsSheet({
               className={(settings.distanceUnit || 'km') === distanceUnit ? 'is-active' : ''}
               onClick={() => changeDistanceUnit(distanceUnit)}
             >
-              {distanceUnit.toUpperCase()}
+              {distanceUnit}
             </button>
           ))}
         </div>
@@ -115,8 +102,7 @@ export function SettingsSheet({
 
       <section className="setting-section setting-toggle-row">
         <div className="setting-label">
-          <div><Zap size={18} /><span>Keep screen awake</span></div>
-          <small>Useful while a workout is running.</small>
+          <div><span>Keep screen awake</span></div>
         </div>
         <button
           className={'toggle-switch ' + (settings.keepAwake ? 'is-active' : '')}
@@ -130,8 +116,7 @@ export function SettingsSheet({
 
       <section className="setting-section">
         <div className="setting-label">
-          <div><TimerReset size={18} /><span>Rest timer</span></div>
-          <small>Starts after you complete a set.</small>
+          <div><span>Rest timer</span></div>
         </div>
         <div className="rest-options">
           {[60, 90, 120, 180].map((seconds) => (
@@ -148,8 +133,7 @@ export function SettingsSheet({
 
       <section className="setting-section setting-toggle-row">
         <div className="setting-label">
-          <div><Volume2 size={18} /><span>Timer sound</span></div>
-          <small>Play a short cue when rest ends.</small>
+          <div><span>Timer sound</span></div>
         </div>
         <button
           className={'toggle-switch ' + (settings.timerSound ? 'is-active' : '')}
@@ -164,8 +148,7 @@ export function SettingsSheet({
       {canInstall && (
         <section className="data-section">
           <div className="setting-label">
-            <div><Download size={18} /><span>Install OpenWorkout</span></div>
-            <small>Use it full-screen like a phone app.</small>
+            <div><span>Install app</span></div>
           </div>
           <button className="button button--dark button--wide install-button" onClick={installApp}>
             <Download size={17} /> Add to this device
@@ -175,7 +158,7 @@ export function SettingsSheet({
 
       <section className="data-section">
         <div className="setting-label">
-          <div><Database size={18} /><span>Local data</span></div>
+          <div><span>Data</span></div>
           <small>{workoutCount} workouts stored on this device.</small>
         </div>
         <div className="data-actions">
@@ -186,31 +169,23 @@ export function SettingsSheet({
               <small>
                 {settings.lastBackupAt
                   ? 'Last exported ' + formatDate(settings.lastBackupAt, { day: 'numeric', month: 'short', year: 'numeric' })
-                  : 'Never exported · JSON with photos'}
+                  : 'Never exported'}
               </small>
             </div>
             <ChevronRight size={18} />
           </button>
           <button onClick={exportCsv}>
             <span><FileJson size={18} /></span>
-            <div><strong>Export workout CSV</strong><small>Open in Sheets or Excel</small></div>
+            <div><strong>Export workout CSV</strong></div>
             <ChevronRight size={18} />
           </button>
           <button onClick={triggerImport}>
             <span><Upload size={18} /></span>
-            <div><strong>Import backup</strong><small>Restore from a JSON file</small></div>
+            <div><strong>Import backup</strong><small>Replaces everything on this device</small></div>
             <ChevronRight size={18} />
           </button>
         </div>
       </section>
-
-      <div className="privacy-callout">
-        <ShieldCheck size={20} />
-        <div>
-          <strong>Nothing leaves this device.</strong>
-          <p>No account, no server, no analytics. Export a backup to move your data somewhere else.</p>
-        </div>
-      </div>
 
       {!resetArmed ? (
         <button className="reset-link" onClick={() => setResetArmed(true)}>

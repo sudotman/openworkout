@@ -29,11 +29,10 @@ export function LibraryView({ allExercises, openExercise, openCreate }) {
   return (
     <div className="content-width">
       <ViewHeader
-        title="Exercise library"
-        subtitle={allExercises.length + ' exercises, each with setup steps and cues.'}
+        title="Exercises"
         action={
           <button className="button button--dark library-create" onClick={openCreate}>
-            <Plus size={17} /> Custom exercise
+            <Plus size={17} /> New
           </button>
         }
       />
@@ -89,7 +88,6 @@ export function LibraryView({ allExercises, openExercise, openCreate }) {
               transition={{ delay: Math.min(index * 0.012, 0.2) }}
               layout
             >
-              <span className="directory-monogram">{exercise.name.split(' ').slice(0, 2).map((word) => word[0]).join('')}</span>
               <span className="directory-main">
                 <strong>{exercise.name}</strong>
                 <small>{exercise.custom ? 'Custom · ' : ''}{exercise.pattern} · {exercise.equipment}</small>
@@ -104,7 +102,7 @@ export function LibraryView({ allExercises, openExercise, openCreate }) {
         <EmptyState
           icon={Search}
           title="No matching exercises"
-          body="Try a different name, muscle group, or equipment filter."
+          body="Try another name or filter."
           actionLabel="Clear filters"
           onAction={() => {
             setSearch('')

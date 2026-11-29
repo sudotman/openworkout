@@ -32,10 +32,7 @@ export function ProgressView({
 
   return (
     <div className="content-width">
-      <ViewHeader
-        title="Training progress"
-        subtitle="Consistency, muscle balance, strength records, and body metrics."
-      />
+      <ViewHeader title="Progress" />
 
       <div className="progress-tabs" role="tablist" aria-label="Progress views">
         {[
@@ -58,26 +55,25 @@ export function ProgressView({
       <>
         {section === 'overview' && (
           <motion.div key="overview" {...MOTION}>
+            <h2 className="metric-band-title">Last 30 days</h2>
             <section className="metric-band">
               <div>
-                <span>SESSIONS</span>
+                <span>Sessions</span>
                 <strong>{last30.length}</strong>
-                <small>last 30 days</small>
               </div>
               <div>
-                <span>WORKING SETS</span>
+                <span>Working sets</span>
                 <strong>{totalSets}</strong>
-                <small>last 30 days</small>
               </div>
               <div>
-                <span>VOLUME</span>
+                <span>Volume</span>
                 <strong>{compactNumber(totalVolume)}</strong>
-                <small>{unit} moved</small>
+                <small>{unit}</small>
               </div>
               <div>
-                <span>AVG. SESSION</span>
+                <span>Average session</span>
                 <strong>{averageMinutes}</strong>
-                <small>minutes</small>
+                <small>min</small>
               </div>
             </section>
 
@@ -95,16 +91,15 @@ export function ProgressView({
               <section className="records-section">
                 <div className="section-heading">
                   <div>
-                    <h2>Personal records</h2>
+                    <h2>Best estimated 1RM</h2>
                   </div>
                 </div>
                 <div className="record-list">
-                  {prs.slice(0, 5).map((record, index) => (
+                  {prs.slice(0, 5).map((record) => (
                     <div className="record-row" key={record.exerciseId}>
-                      <span className="record-rank">{String(index + 1).padStart(2, '0')}</span>
                       <span className="record-main">
                         <strong>{exerciseMap.get(record.exerciseId)?.name || 'Exercise'}</strong>
-                        <small>Estimated 1RM</small>
+                        <small>{record.weight} {unit} × {record.reps}</small>
                       </span>
                       <span className="record-value">
                         <strong>{record.estimate}</strong>
@@ -112,7 +107,7 @@ export function ProgressView({
                       </span>
                     </div>
                   ))}
-                  {!prs.length && <p className="muted-copy">Complete weighted sets to see records here.</p>}
+                  {!prs.length && <p className="muted-copy">Nothing yet.</p>}
                 </div>
               </section>
             </div>

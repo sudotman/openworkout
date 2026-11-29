@@ -1,13 +1,10 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
-  Activity,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
   Dumbbell,
-  Flame,
-  Moon,
   Plus,
   Ruler,
   Scale,
@@ -277,15 +274,12 @@ export function TrainingCalendar({ workouts = [], onSelectWorkout }) {
 
       <div className="pp-calendar-summary">
         <div>
-          <span className="pp-summary-icon pp-summary-icon--accent"><Flame size={17} /></span>
           <span><strong>{weeklyStreak}</strong><small>week streak</small></span>
         </div>
         <div>
-          <span className="pp-summary-icon"><Moon size={17} /></span>
           <span><strong>{restDaysThisWeek}</strong><small>rest days this week</small></span>
         </div>
         <div>
-          <span className="pp-summary-icon"><Dumbbell size={17} /></span>
           <span><strong>{monthWorkoutCount}</strong><small>sessions this month</small></span>
         </div>
       </div>
@@ -403,7 +397,7 @@ function WeightTrend({ entries, unit }) {
   return (
     <div className="pp-trend-chart">
       <div className="pp-trend-title">
-        <span>WEIGHT TREND</span>
+        <span>Weight trend</span>
         <strong>{formatNumber(points.at(-1).numericWeight)} {unit}</strong>
       </div>
       <svg viewBox="0 0 320 108" role="img" aria-label={'Weight trend across ' + points.length + ' check-ins'}>
@@ -565,9 +559,8 @@ export function MeasurementsPanel({ measurements = [], onAdd, onDelete, unit = '
         <>
           <div className="pp-latest-measurement">
             <div className="pp-featured-value">
-              <span className="pp-summary-icon pp-summary-icon--accent"><Scale size={18} /></span>
               <div>
-                <small>LATEST WEIGHT</small>
+                <small>Latest weight</small>
                 <strong>{latestWeight !== null ? formatNumber(latestWeight) : '—'} <i>{latestWeight !== null ? weightUnit : ''}</i></strong>
                 <span className={weightChange > 0 ? 'pp-change pp-change--up' : 'pp-change'}>
                   {weightChange === null
@@ -668,23 +661,21 @@ export function MuscleBreakdown({ workouts = [], exerciseMap }) {
     <section className="pp-module pp-muscles" aria-labelledby="pp-muscles-title">
       <header className="pp-module-head">
         <div>
-          <span className="pp-kicker">LAST 30 DAYS</span>
           <h2 id="pp-muscles-title">Muscle balance</h2>
         </div>
-        {!!totalSets && <span className="pp-total-badge">{totalSets} sets</span>}
+        {!!totalSets && <span className="pp-total-badge">{totalSets} sets · 30 days</span>}
       </header>
 
       {breakdown.length ? (
         <>
           <div className="pp-muscle-lead">
-            <span className="pp-summary-icon pp-summary-icon--accent"><Activity size={18} /></span>
             <div>
-              <small>MOST TRAINED</small>
+              <small>Most trained</small>
               <strong>{breakdown[0].muscle}</strong>
               <span>{breakdown[0].sets} working sets</span>
             </div>
             <div>
-              <small>MUSCLES HIT</small>
+              <small>Muscles hit</small>
               <strong>{breakdown.length}</strong>
             </div>
           </div>
@@ -693,7 +684,7 @@ export function MuscleBreakdown({ workouts = [], exerciseMap }) {
             {breakdown.map((item, index) => (
               <div className="pp-muscle-row" key={item.muscle}>
                 <div className="pp-muscle-label-row">
-                  <span><i>{String(index + 1).padStart(2, '0')}</i>{item.muscle}</span>
+                  <span>{item.muscle}</span>
                   <strong>{item.sets}<small> sets</small></strong>
                 </div>
                 <div className="pp-muscle-track">
@@ -707,7 +698,7 @@ export function MuscleBreakdown({ workouts = [], exerciseMap }) {
               </div>
             ))}
           </div>
-          <p className="pp-footnote">Primary muscle only · completed working sets</p>
+          <p className="pp-footnote">Working sets, counted by primary muscle</p>
         </>
       ) : (
         <EmptyPanel
@@ -794,7 +785,6 @@ function PerformanceChart({ sessions, metric = 'estimate', unit, distanceUnit = 
 export function ExercisePerformance({ exercise, workouts = [], unit = 'kg', distanceUnit = 'km' }) {
   const weightUnit = normalizedUnit(unit)
   const exerciseId = typeof exercise === 'string' ? exercise : exercise?.id
-  const exerciseName = typeof exercise === 'string' ? 'Exercise performance' : exercise?.name || 'Exercise performance'
   const trackingType = exerciseTrackingType(exercise, exerciseId)
 
   const sessions = useMemo(() => {
@@ -864,53 +854,52 @@ export function ExercisePerformance({ exercise, workouts = [], unit = 'kg', dist
     <section className="pp-module pp-performance" aria-labelledby="pp-performance-title">
       <header className="pp-module-head pp-module-head--performance">
         <div>
-          <h2 id="pp-performance-title">{exerciseName}</h2>
-          {typeof exercise !== 'string' && exercise?.primaryMuscle && (
-            <p>{exercise.primaryMuscle} · {exercise.equipment}</p>
-          )}
+          <h2 id="pp-performance-title">Your history</h2>
         </div>
-        {!!sessions.length && <span className="pp-total-badge">{sessions.length} sessions</span>}
+        {!!sessions.length && (
+          <span className="pp-total-badge">{sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}</span>
+        )}
       </header>
 
       {sessions.length ? (
         <>
           {trackingType === 'cardio' ? (
             <div className="pp-performance-metrics">
-              <div><span><Trophy size={15} /> LONGEST RUN</span><strong>{formatCardioDistance(bestCardioDistance, distanceUnit)}<small> {distanceUnit}</small></strong></div>
-              <div><span><TrendingUp size={15} /> FASTEST PACE</span><strong>{Number.isFinite(fastestPace) ? formatCardioPace(fastestPace, distanceUnit) : '—'}</strong></div>
-              <div><span><Activity size={15} /> TOTAL DISTANCE</span><strong>{formatCardioDistance(totalCardioDistance, distanceUnit)}<small> {distanceUnit}</small></strong></div>
-              <div><span><Dumbbell size={15} /> TOTAL TIME</span><strong>{formatCardioTime(totalDuration)}</strong></div>
+              <div><span>Longest run</span><strong>{formatCardioDistance(bestCardioDistance, distanceUnit)}<small> {distanceUnit}</small></strong></div>
+              <div><span>Fastest pace</span><strong>{Number.isFinite(fastestPace) ? formatCardioPace(fastestPace, distanceUnit) : '—'}</strong></div>
+              <div><span>Total distance</span><strong>{formatCardioDistance(totalCardioDistance, distanceUnit)}<small> {distanceUnit}</small></strong></div>
+              <div><span>Total time</span><strong>{formatCardioTime(totalDuration)}</strong></div>
             </div>
           ) : trackingType === 'duration' ? (
             <div className="pp-performance-metrics">
-              <div><span><Trophy size={15} /> BEST HOLD</span><strong>{formatDuration(bestDuration)}</strong></div>
-              <div><span><Activity size={15} /> TOTAL TIME</span><strong>{formatDuration(totalDuration)}</strong></div>
-              <div><span><Dumbbell size={15} /> COMPLETED SETS</span><strong>{allSets.length}</strong></div>
-              <div><span><TrendingUp size={15} /> SESSIONS</span><strong>{sessions.length}</strong></div>
+              <div><span>Best hold</span><strong>{formatDuration(bestDuration)}</strong></div>
+              <div><span>Total time</span><strong>{formatDuration(totalDuration)}</strong></div>
+              <div><span>Completed sets</span><strong>{allSets.length}</strong></div>
+              <div><span>Sessions</span><strong>{sessions.length}</strong></div>
             </div>
           ) : trackingType === 'distance' ? (
             <div className="pp-performance-metrics">
-              <div><span><Trophy size={15} /> BEST DISTANCE</span><strong>{formatNumber(bestDistance)}<small> m</small></strong></div>
-              <div><span><Dumbbell size={15} /> HEAVIEST LOAD</span><strong>{formatNumber(bestWeight)}<small> {weightUnit}</small></strong></div>
-              <div><span><Activity size={15} /> TOTAL DISTANCE</span><strong>{compactNumber(totalDistance)}<small> m</small></strong></div>
-              <div><span><TrendingUp size={15} /> SESSIONS</span><strong>{sessions.length}</strong></div>
+              <div><span>Best distance</span><strong>{formatNumber(bestDistance)}<small> m</small></strong></div>
+              <div><span>Heaviest load</span><strong>{formatNumber(bestWeight)}<small> {weightUnit}</small></strong></div>
+              <div><span>Total distance</span><strong>{compactNumber(totalDistance)}<small> m</small></strong></div>
+              <div><span>Sessions</span><strong>{sessions.length}</strong></div>
             </div>
           ) : (
             <div className="pp-performance-metrics">
               <div>
-                <span><Dumbbell size={15} /> BEST WEIGHT</span>
+                <span>Best weight</span>
                 <strong>{formatNumber(bestWeight)}<small> {weightUnit}</small></strong>
               </div>
               <div>
-                <span><Trophy size={15} /> EST. 1RM</span>
+                <span>Est. 1RM</span>
                 <strong>{bestEstimate ? formatNumber(bestEstimate) : '—'}<small>{bestEstimate ? ' ' + weightUnit : ''}</small></strong>
               </div>
               <div>
-                <span><Activity size={15} /> BEST VOLUME</span>
+                <span>Best volume</span>
                 <strong>{compactNumber(bestVolume)}<small> {weightUnit}</small></strong>
               </div>
               <div>
-                <span><TrendingUp size={15} /> BEST REPS</span>
+                <span>Best reps</span>
                 <strong>{bestReps}<small> reps</small></strong>
               </div>
             </div>

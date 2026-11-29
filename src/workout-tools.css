@@ -27,15 +27,13 @@
 
 .wt-header h2,
 .wt-header p,
-.wt-intro h3,
-.wt-intro p,
 .wt-section-head h3,
 .wt-section-head p {
   margin: 0;
 }
 
 .wt-header h2 {
-  margin-top: 7px;
+  margin-top: 0;
   font-size: clamp(29px, 8vw, 42px);
   font-weight: 750;
   line-height: 0.98;
@@ -120,28 +118,8 @@
   }
 }
 
-.wt-intro {
-  max-width: 470px;
-}
-
-.wt-intro h3 {
-  max-width: 360px;
-  font-size: 20px;
-  font-weight: 750;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
-}
-
-.wt-intro p {
-  margin-top: 7px;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-
 .wt-field-grid {
   display: grid;
-  margin-top: 22px;
   gap: 10px;
 }
 
@@ -216,8 +194,7 @@
 
 .wt-input-wrap > span {
   color: var(--muted);
-  font: 500 var(--text-label)/1 var(--mono);
-  text-transform: uppercase;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .wt-inventory {
@@ -377,8 +354,7 @@
   justify-content: space-between;
   gap: 12px;
   color: rgba(255, 255, 255, 0.52);
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.1em;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .wt-result-badge {
@@ -415,8 +391,7 @@
 
 .wt-result-number span {
   color: var(--accent);
-  font: 500 var(--text-label)/1 var(--mono);
-  text-transform: uppercase;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .wt-bar-visual {
@@ -502,8 +477,7 @@
 
 .wt-load-equation small {
   color: rgba(255, 255, 255, 0.42);
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.1em;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .wt-load-equation strong {
@@ -532,9 +506,7 @@
 .wt-breakdown > span {
   padding-top: 7px;
   color: rgba(255, 255, 255, 0.44);
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .wt-breakdown > div {
@@ -575,10 +547,6 @@
   line-height: 1.5;
 }
 
-.wt-working-control {
-  margin-top: 22px;
-}
-
 .wt-working-control .wt-field {
   grid-template-columns: minmax(0, 1fr) minmax(127px, 0.72fr);
 }
@@ -611,20 +579,12 @@
 }
 
 .wt-working-stepper span {
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.06em;
+  font: 500 var(--text-xs)/1 var(--sans);
   text-align: center;
-  text-transform: uppercase;
 }
 
 .wt-ramp {
   margin-top: 28px;
-}
-
-.wt-ramp-count {
-  color: var(--muted);
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.1em;
 }
 
 .wt-warmup-list {
@@ -636,16 +596,11 @@
 
 .wt-warmup-row {
   display: grid;
-  grid-template-columns: 25px 26px minmax(0, 1fr) 45px;
+  grid-template-columns: 26px minmax(0, 1fr) 45px;
   min-height: 76px;
   align-items: center;
   gap: 9px;
   border-top: 1px solid var(--line);
-}
-
-.wt-warmup-index {
-  color: var(--muted);
-  font: 500 var(--text-label)/1 var(--mono);
 }
 
 .wt-warmup-progress {
@@ -687,9 +642,8 @@
 
 .wt-warmup-copy em {
   color: var(--muted);
-  font: normal 500 var(--text-label)/1 var(--mono);
+  font: normal 500 var(--text-xs)/1 var(--sans);
   letter-spacing: 0;
-  text-transform: uppercase;
 }
 
 .wt-warmup-reps {
@@ -705,8 +659,7 @@
 
 .wt-warmup-reps small {
   color: var(--muted);
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.08em;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .wt-working-destination {
@@ -726,8 +679,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font: 600 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.08em;
+  font: 600 var(--text-xs)/1 var(--sans);
 }
 
 .wt-working-destination > strong {
@@ -736,8 +688,7 @@
 }
 
 .wt-working-destination small {
-  font: 500 var(--text-label)/1 var(--mono);
-  text-transform: uppercase;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .wt-set-header {
@@ -933,7 +884,7 @@
   }
 
   .wt-warmup-row {
-    grid-template-columns: 32px 28px minmax(0, 1fr) 55px;
+    grid-template-columns: 28px minmax(0, 1fr) 55px;
   }
 }
 
@@ -949,7 +900,6 @@
     column-gap: 34px;
   }
 
-  .wt-plate-panel > .wt-intro,
   .wt-plate-panel > .wt-field-grid,
   .wt-plate-panel > .wt-inventory {
     grid-column: 1;
@@ -969,7 +919,6 @@
     column-gap: 38px;
   }
 
-  .wt-warmup-panel > .wt-intro,
   .wt-warmup-panel > .wt-working-control {
     grid-column: 1;
   }

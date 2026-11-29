@@ -48,9 +48,7 @@
   align-items: center;
   gap: 10px;
   color: var(--muted);
-  font: 400 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 400 var(--text-xs)/1 var(--sans);
 }
 
 .focus-title {
@@ -142,8 +140,7 @@
 
 .focus-rings-label {
   color: var(--muted);
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.1em;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .focus-rings-value {
@@ -169,7 +166,7 @@
 .focus-rings-sub {
   min-height: 1em;
   color: var(--muted);
-  font: 400 var(--text-xs)/1 var(--mono);
+  font: 400 var(--text-xs)/1 var(--sans);
   font-variant-numeric: tabular-nums;
 }
 
@@ -219,9 +216,7 @@
   align-items: center;
   gap: 6px;
   color: var(--muted);
-  font: 400 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 400 var(--text-xs)/1 var(--sans);
 }
 
 .focus-legend dt::before {
@@ -322,8 +317,7 @@
   justify-content: center;
   gap: 4px 8px;
   color: var(--muted);
-  font: 400 var(--text-label)/1.3 var(--mono);
-  letter-spacing: 0.06em;
+  font: 400 var(--text-xs)/1.3 var(--sans);
   text-align: center;
 }
 
@@ -338,8 +332,7 @@
   background: var(--warm-soft);
   border: 0;
   border-radius: var(--radius-pill);
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.04em;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 /* Steppers */
@@ -422,15 +415,13 @@
 
 .focus-stepper label span {
   color: var(--muted);
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.1em;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .focus-total {
   margin: -2px 0 0;
   color: var(--muted);
-  font: 400 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.06em;
+  font: 400 var(--text-xs)/1 var(--sans);
   text-align: center;
 }
 
@@ -600,8 +591,7 @@
 
 .focus-detail > span:first-child {
   color: var(--muted);
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.08em;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .focus-detail > span:last-child {
@@ -629,7 +619,7 @@
 
 .focus-detail small {
   color: var(--muted);
-  font: 400 var(--text-label)/1 var(--mono);
+  font: 400 var(--text-label)/1 var(--sans);
 }
 
 /* Exercise navigation */
@@ -690,8 +680,7 @@
   background: var(--control);
   border: 0;
   border-radius: var(--radius-pill);
-  font: 500 var(--text-xs)/1 var(--mono);
-  letter-spacing: 0.04em;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .focus-nav-tools button.is-set {

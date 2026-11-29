@@ -340,7 +340,6 @@ function App() {
       window.scrollTo({ top: 0, behavior: 'auto' })
       document.querySelector('.app-main')?.scrollTo({ top: 0, behavior: 'auto' })
     })
-    notify('Workout started')
   }
 
   const updateActiveWorkout = (updater) => {
@@ -1206,7 +1205,6 @@ function App() {
                     workouts={appState.workouts}
                     routines={appState.routines}
                     unit={appState.settings.unit}
-                    distanceUnit={appState.settings.distanceUnit}
                     exerciseMap={exerciseMap}
                     hasStarterData={appState.hasStarterData}
                     clearStarterData={clearStarterData}
@@ -1214,7 +1212,6 @@ function App() {
                     exportBackup={exportBackup}
                     snoozeBackupReminder={snoozeBackupReminder}
                     startWorkout={startWorkout}
-                    openWorkout={(workout) => setSheet({ type: 'workout', workout })}
                   />
                 ))}
               {view === 'history' && (

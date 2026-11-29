@@ -67,7 +67,7 @@ export function Sheet({ children, onClose, kind = '', wide = false, share = fals
   )
 }
 
-export function SheetHeading({ eyebrow, title, body, back }) {
+export function SheetHeading({ title, body, back }) {
   return (
     <div className="sheet-heading">
       {back && (
@@ -75,7 +75,6 @@ export function SheetHeading({ eyebrow, title, body, back }) {
           <ArrowLeft size={17} /> Back
         </button>
       )}
-      {eyebrow && <span className="section-kicker">{eyebrow}</span>}
       <h2>{title}</h2>
       {body && <p>{body}</p>}
     </div>

@@ -60,25 +60,21 @@ export function WorkoutShareCard({ workout, unit, distanceUnit, exerciseMap, onD
   const mode = hasCardio && strengthSetCount > 0 ? 'hybrid' : hasCardio ? 'cardio' : 'strength'
   const shareFacts = mode === 'hybrid'
     ? [
-        ['DISTANCE', `${formatCardioDistance(cardio.distanceKm, distanceUnit)} ${distanceUnit}`],
-        ['PACE', formatCardioPace(cardio.paceSecondsPerKm, distanceUnit)],
-        ['LIFTING', strengthVolume > 0 ? `${Math.round(strengthVolume).toLocaleString()} ${unit}` : `${strengthSetCount} sets`],
+        ['Distance', `${formatCardioDistance(cardio.distanceKm, distanceUnit)} ${distanceUnit}`],
+        ['Pace', formatCardioPace(cardio.paceSecondsPerKm, distanceUnit)],
+        ['Lifting', strengthVolume > 0 ? `${Math.round(strengthVolume).toLocaleString()} ${unit}` : `${strengthSetCount} sets`],
       ]
     : mode === 'cardio'
       ? [
-          ['DISTANCE', `${formatCardioDistance(cardio.distanceKm, distanceUnit)} ${distanceUnit}`],
-          ['PACE', formatCardioPace(cardio.paceSecondsPerKm, distanceUnit)],
-          ['RUN TIME', formatCardioTime(cardio.totalDurationSeconds)],
+          ['Distance', `${formatCardioDistance(cardio.distanceKm, distanceUnit)} ${distanceUnit}`],
+          ['Pace', formatCardioPace(cardio.paceSecondsPerKm, distanceUnit)],
+          ['Run time', formatCardioTime(cardio.totalDurationSeconds)],
         ]
       : [
-          ['WORK SETS', String(strengthSetCount)],
-          ['MOVEMENTS', String(strength.length)],
-          ['DURATION', formatCardioTime(workout?.durationSeconds)],
+          ['Working sets', String(strengthSetCount)],
+          ['Exercises', String(strength.length)],
+          ['Duration', formatCardioTime(workout?.durationSeconds)],
         ]
-  const shareCopy = {
-    title: workout?.name || 'Workout',
-    body: 'Share this with your friends, real progress!',
-  }
 
   const filename = useMemo(() => workoutShareFilename(workout), [workout])
   const shareFile = useMemo(
@@ -136,9 +132,7 @@ export function WorkoutShareCard({ workout, unit, distanceUnit, exerciseMap, onD
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       >
-        <span className="share-record-mark" aria-hidden="true" />
-        <h2>{shareCopy.title}</h2>
-        <p>{shareCopy.body}</p>
+        <h2>{workout?.name || 'Workout'}</h2>
         <div className="share-session-facts">
           {shareFacts.map(([label, value]) => (
             <div key={label}>
@@ -146,10 +140,6 @@ export function WorkoutShareCard({ workout, unit, distanceUnit, exerciseMap, onD
               <strong>{value}</strong>
             </div>
           ))}
-        </div>
-        <div className="share-workout-meta">
-          <span>STORY FORMAT</span>
-          <strong>1080 × 1920 PNG</strong>
         </div>
         <div className="share-workout-actions">
           <button
@@ -167,7 +157,6 @@ export function WorkoutShareCard({ workout, unit, distanceUnit, exerciseMap, onD
           )}
           <button className="button button--ghost button--wide" onClick={onDone}>Done</button>
         </div>
-        <small className="share-privacy-note">Nothing is posted automatically. You choose where the image goes.</small>
       </motion.div>
 
       <motion.div

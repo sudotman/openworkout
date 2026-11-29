@@ -214,11 +214,6 @@ function RoutinesView({
     })
   }, [routines])
 
-  const programmedExerciseCount = useMemo(
-    () => routines.reduce((total, routine) => total + (routine.exerciseIds?.length || 0), 0),
-    [routines],
-  )
-
   const selectedIds = useMemo(() => new Set(editor?.exerciseIds || []), [editor?.exerciseIds])
   const matchingExercises = useMemo(() => {
     const query = exerciseQuery.trim().toLowerCase()
@@ -415,8 +410,7 @@ function RoutinesView({
             <div className="routine-editor-handle" aria-hidden="true" />
             <header className="routine-editor-header">
               <div>
-                <span>{editor.mode === 'edit' ? 'EDIT ROUTINE' : 'NEW ROUTINE'}</span>
-                <h2 id={titleId}>{editor.mode === 'edit' ? 'Tune your plan.' : 'Build your next session.'}</h2>
+                <h2 id={titleId}>{editor.mode === 'edit' ? 'Edit routine' : 'New routine'}</h2>
               </div>
               <button
                 type="button"
@@ -474,10 +468,8 @@ function RoutinesView({
               <div className="routine-exercise-builder">
                 <div className="routine-builder-heading">
                   <div>
-                    <span>EXERCISE ORDER</span>
                     <h3>{plural(editor.exerciseIds.length, 'exercise')}</h3>
                   </div>
-                  <small>Use the arrows to set workout order.</small>
                 </div>
 
                 <div className="routine-selected-list" aria-live="polite">
@@ -730,18 +722,11 @@ function RoutinesView({
       <header className="routine-view-header">
         <div>
           <h1>Routines</h1>
-          <p>Repeatable sessions, grouped into folders.</p>
         </div>
         <button type="button" className="routine-button routine-button-dark routine-header-action" onClick={openCreate}>
           <Plus size={18} /> New routine
         </button>
       </header>
-
-      <div className="routine-summary" aria-label="Routine overview">
-        <span><strong>{routines.length}</strong> {routines.length === 1 ? 'routine' : 'routines'}</span>
-        <span><strong>{groups.length}</strong> {groups.length === 1 ? 'folder' : 'folders'}</span>
-        <span><strong>{programmedExerciseCount}</strong> {programmedExerciseCount === 1 ? 'exercise' : 'exercises'}</span>
-      </div>
 
       <button type="button" className="routine-button routine-button-dark routine-mobile-create" onClick={openCreate}>
         <Plus size={18} /> New routine
@@ -760,12 +745,12 @@ function RoutinesView({
                   transition={{ duration: 0.3, delay: groupIndex * 0.04 }}
                 >
                   <header className="routine-folder-heading">
-                    <span><Folder size={15} /> {group.folder}</span>
+                    <span>{group.folder}</span>
                     <small>{plural(group.items.length, 'routine')}</small>
                   </header>
 
                   <div className="routine-list">
-                    {group.items.map((routine, index) => {
+                    {group.items.map((routine) => {
                       const exerciseIds = routine.exerciseIds || []
                       const exerciseNames = exerciseIds
                         .map((id) => exerciseMap.get(id)?.name)
@@ -775,7 +760,6 @@ function RoutinesView({
                       const truncated = !routine.description && exerciseNames.length > 3
                       return (
                         <motion.article className="routine-row" key={routine.id} layout>
-                          <span className="routine-row-index">{String(index + 1).padStart(2, '0')}</span>
                           <div className="routine-row-main">
                             <h3>{routine.name}</h3>
                             <p>{summary || 'No exercises yet'}</p>
@@ -854,20 +838,16 @@ function RoutinesView({
 
         <aside className="routine-program-library">
           <header className="routine-program-header">
-            <span className="routine-program-icon"><Layers3 size={17} /></span>
-            <span className="routine-program-kicker">BUILT-IN</span>
             <h2>Programs</h2>
-            <p>Save a ready-made session, then edit it around your equipment.</p>
           </header>
 
           <div className="routine-program-list">
-            {PROGRAM_LIBRARY.map((program, index) => {
+            {PROGRAM_LIBRARY.map((program) => {
               const alreadySaved = savedPrograms.has(program.id) || routines.some(
                 (routine) => routine.name === program.name && sameExerciseList(routine.exerciseIds, program.exerciseIds),
               )
               return (
                 <article className="routine-program" key={program.id}>
-                  <span className="routine-program-number">{String(index + 1).padStart(2, '0')}</span>
                   <h3>{program.name}</h3>
                   <p>{program.description}</p>
                   <div className="routine-program-meta">

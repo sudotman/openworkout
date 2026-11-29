@@ -4,7 +4,6 @@ import {
   Clock3,
   Dumbbell,
   History,
-  Plus,
 } from 'lucide-react'
 import { useMemo } from 'react'
 import { EmptyState, ViewHeader } from '../components/AppChrome.jsx'
@@ -25,15 +24,7 @@ export function HistoryView({ workouts, unit, distanceUnit, exerciseMap, openWor
 
   return (
     <div className="content-width">
-      <ViewHeader
-        title="Workout history"
-        subtitle={workouts.length + (workouts.length === 1 ? ' completed session.' : ' completed sessions.')}
-        action={
-          <button className="button button--dark desktop-action" onClick={() => startWorkout(null)}>
-            <Plus size={17} /> New workout
-          </button>
-        }
-      />
+      <ViewHeader title="History" />
 
       {grouped.length ? (
         <div className="history-groups">
@@ -55,7 +46,7 @@ export function HistoryView({ workouts, unit, distanceUnit, exerciseMap, openWor
                       <span>{formatDate(workout.startedAt, { weekday: 'short' })}</span>
                     </div>
                     <div className="history-main">
-                      <strong>{workout.name} {workout.isSample && <em className="sample-tag">SAMPLE</em>}</strong>
+                      <strong>{workout.name} {workout.isSample && <em className="sample-tag">Sample</em>}</strong>
                       <span>
                         {cardio.distanceKm > 0
                           ? `${formatCardioDistance(cardio.distanceKm, distanceUnit)} ${distanceUnit} · ${formatCardioPace(cardio.paceSecondsPerKm, distanceUnit)}${!cardioOnly && strengthSetCount ? ` · ${strengthSetCount} lifting ${strengthSetCount === 1 ? 'set' : 'sets'}` : ''}`
@@ -86,7 +77,7 @@ export function HistoryView({ workouts, unit, distanceUnit, exerciseMap, openWor
         <EmptyState
           icon={History}
           title="No workouts yet"
-          body="Finish your first session and it will be kept here on this device."
+          body="Finished workouts show up here."
           actionLabel="Start a workout"
           onAction={() => startWorkout(null)}
         />

@@ -11,19 +11,10 @@
 }
 
 .nutrition-header h1 {
-  margin-top: 6px;
-  font-size: clamp(38px, 9vw, 56px);
-  font-weight: 760;
-  line-height: .95;
-  letter-spacing: -.065em;
-}
-
-.nutrition-header p {
-  max-width: 520px;
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  line-height: 1.55;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
 }
 
 .nutrition-log-desktop {
@@ -102,10 +93,9 @@
 .nutrition-date-nav span {
   overflow: hidden;
   color: var(--muted);
-  font: 400 var(--text-label)/1.2 var(--mono);
+  font: 400 var(--text-xs)/1.2 var(--sans);
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-transform: uppercase;
 }
 
 .nutrition-day-layout {
@@ -139,8 +129,12 @@
   gap: 12px;
 }
 
-.nutrition-hero .nutrition-kicker {
-  color: var(--accent);
+.nutrition-label {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .protein-score {
@@ -274,7 +268,7 @@
 .protein-rail-stops small {
   margin-top: 2px;
   color: color-mix(in srgb, var(--sidebar-text) 72%, transparent);
-  font: 400 var(--text-label)/1 var(--mono);
+  font: 400 var(--text-label)/1 var(--sans);
 }
 
 .nutrition-hero-foot {
@@ -292,7 +286,7 @@
   align-items: center;
   gap: 6px;
   color: color-mix(in srgb, var(--sidebar-text) 72%, transparent);
-  font: 400 var(--text-label)/1 var(--mono);
+  font: 400 var(--text-label)/1 var(--sans);
 }
 
 .nutrition-hero-foot button {
@@ -365,8 +359,7 @@
   align-items: center;
   gap: 4px;
   color: var(--muted);
-  font: 500 var(--text-label)/1 var(--mono);
-  text-transform: uppercase;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .nutrient-lens-action svg,
@@ -403,7 +396,7 @@
 
 .nutrient-meter span {
   color: var(--ink-soft);
-  font: 500 var(--text-label)/1 var(--mono);
+  font: 500 var(--text-label)/1 var(--sans);
 }
 
 .nutrient-meter span i {
@@ -490,7 +483,7 @@
 .nutrition-section-head > span,
 .nutrition-section-head > small {
   color: var(--muted);
-  font: 400 var(--text-label)/1.3 var(--mono);
+  font: 400 var(--text-label)/1.3 var(--sans);
   text-align: right;
 }
 
@@ -564,7 +557,7 @@
 
 .meal-group-head small {
   color: var(--muted);
-  font: 400 var(--text-label)/1 var(--mono);
+  font: 400 var(--text-label)/1 var(--sans);
 }
 
 .meal-group-total {
@@ -575,8 +568,7 @@
 
 .meal-group-total > span {
   color: var(--muted);
-  font: 500 var(--text-label)/1 var(--mono);
-  text-transform: uppercase;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .meal-group-total button {
@@ -761,9 +753,8 @@
   color: var(--accent-ink);
   background: var(--accent);
   border-radius: 10px;
-  font: 600 var(--text-label)/1 var(--mono);
+  font: 600 var(--text-xs)/1 var(--sans);
   font-style: normal;
-  letter-spacing: .08em;
 }
 
 .food-monogram {
@@ -813,10 +804,6 @@
   border-radius: 19px;
 }
 
-.foods-intro .nutrition-kicker {
-  color: var(--accent);
-}
-
 .foods-intro h2 {
   max-width: 520px;
   margin-top: 7px;
@@ -825,13 +812,6 @@
   letter-spacing: -.055em;
 }
 
-.foods-intro p {
-  max-width: 530px;
-  margin-top: 10px;
-  color: color-mix(in srgb, var(--sidebar-text) 48%, transparent);
-  font-size: var(--text-xs);
-  line-height: 1.5;
-}
 
 .foods-intro .button {
   flex: 0 0 auto;
@@ -876,9 +856,7 @@
   justify-content: space-between;
   padding: 0 5px;
   color: var(--muted);
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: .09em;
-  text-transform: uppercase;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .foods-list {
@@ -935,9 +913,8 @@
   color: var(--accent-ink);
   background: var(--accent);
   border-radius: 8px;
-  font: 600 var(--text-label)/1 var(--mono);
+  font: 600 var(--text-xs)/1 var(--sans);
   font-style: normal;
-  letter-spacing: .07em;
 }
 
 .food-preset-main small {
@@ -964,7 +941,6 @@
   color: var(--muted);
   font-size: var(--text-xs);
   font-weight: 400;
-  text-transform: uppercase;
 }
 
 .food-preset-values small {
@@ -1075,7 +1051,7 @@
 
 .pattern-summary small {
   color: var(--muted);
-  font: 500 var(--text-label)/1 var(--mono);
+  font: 500 var(--text-label)/1 var(--sans);
   letter-spacing: 0;
 }
 
@@ -1183,8 +1159,7 @@
 
 .pattern-insight-grid small {
   color: var(--muted);
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: .1em;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .pattern-insight-grid strong {
@@ -1221,9 +1196,7 @@
   display: block;
   margin-bottom: 9px;
   color: var(--muted);
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .goal-fields {
@@ -1301,7 +1274,7 @@
 .goal-choice button small {
   margin-left: auto;
   color: var(--muted);
-  font: 400 var(--text-label)/1 var(--mono);
+  font: 400 var(--text-label)/1 var(--sans);
 }
 
 .goal-choice button svg {
@@ -1410,8 +1383,9 @@
   border-radius: 20px;
 }
 
-.recommendation-card .nutrition-kicker {
-  color: var(--accent);
+.nutrition-hero .nutrition-label,
+.recommendation-card .nutrition-label {
+  color: color-mix(in srgb, var(--sidebar-text) 56%, transparent);
 }
 
 .recommendation-number {
@@ -1431,8 +1405,7 @@
 .recommendation-number span {
   padding-bottom: 1px;
   color: color-mix(in srgb, var(--sidebar-text) 50%, transparent);
-  font: 400 var(--text-label)/1.4 var(--mono);
-  text-transform: uppercase;
+  font: 400 var(--text-xs)/1.4 var(--sans);
 }
 
 .recommendation-range {
@@ -1477,7 +1450,7 @@
 
 .formula-stack > i {
   color: color-mix(in srgb, var(--sidebar-text) 25%, transparent);
-  font: 400 var(--text-label)/1 var(--mono);
+  font: 400 var(--text-label)/1 var(--sans);
   font-style: normal;
   text-align: right;
 }
@@ -1556,7 +1529,6 @@
   letter-spacing: -.055em;
 }
 
-.food-logger-head p,
 .food-detail-step > p {
   margin-top: 8px;
   color: var(--muted);
@@ -1729,22 +1701,12 @@
   padding-top: 6px;
 }
 
-.food-detail-step > .nutrition-kicker {
-  display: flex;
-  margin-top: 24px;
-}
-
 .food-detail-step {
   text-align: center;
 }
 
 .food-detail-step .food-monogram--large {
   margin: 22px auto 17px;
-}
-
-.food-detail-step .nutrition-kicker {
-  justify-content: center;
-  margin-top: 0;
 }
 
 .food-detail-step .food-logger-back {
@@ -1813,8 +1775,7 @@
 
 .food-detail-macros span {
   color: var(--muted);
-  font: 400 var(--text-label)/1 var(--mono);
-  text-transform: uppercase;
+  font: 400 var(--text-xs)/1 var(--sans);
 }
 
 .food-editor {
@@ -1853,9 +1814,7 @@
   display: block;
   margin-bottom: 8px;
   color: var(--muted);
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: .07em;
-  text-transform: uppercase;
+  font: 500 var(--text-xs)/1 var(--sans);
 }
 
 .food-editor-fields input,
@@ -2079,7 +2038,7 @@
   }
 
   .nutrition-header h1 {
-    font-size: 54px;
+    font-size: 34px;
   }
 
   .nutrition-log-desktop {

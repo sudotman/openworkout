@@ -8,7 +8,6 @@ import {
   OctagonAlert,
   Plus,
   RotateCcw,
-  Target,
   Trash2,
   TrendingDown,
   X,
@@ -238,8 +237,7 @@ function PlateInventory({ plates, unit, onAdjust, onReset }) {
     <section className="wt-inventory" aria-labelledby="wt-inventory-title">
       <div className="wt-section-head">
         <div>
-          <h3 id="wt-inventory-title">Available plate pairs</h3>
-          <p>Set how many matching pairs are on your rack.</p>
+          <h3 id="wt-inventory-title">Plate pairs on your rack</h3>
         </div>
         <button className="wt-reset" type="button" onClick={onReset}>
           <RotateCcw size={14} /> Reset
@@ -296,7 +294,7 @@ function PlateResult({ result, bar, target, unit }) {
   return (
     <section className="wt-result" aria-live="polite">
       <div className="wt-result-topline">
-        <span>NEAREST LOAD</span>
+        <span>Nearest load</span>
         <span className={'wt-result-badge ' + (result.exact ? 'wt-result-badge-exact' : '')}>
           {result.exact && <Check size={12} />}
           {resultNote}
@@ -325,9 +323,9 @@ function PlateResult({ result, bar, target, unit }) {
       </div>
 
       <div className="wt-load-equation" aria-label="Load breakdown">
-        <span><small>BAR</small><strong>{formatWeight(toNumber(bar))} {unit}</strong></span>
+        <span><small>Bar</small><strong>{formatWeight(toNumber(bar))} {unit}</strong></span>
         <i>+</i>
-        <span><small>EACH SIDE</small><strong>{formatWeight(result.perSide)} {unit}</strong></span>
+        <span><small>Each side</small><strong>{formatWeight(result.perSide)} {unit}</strong></span>
       </div>
 
       <div className="wt-breakdown">
@@ -373,11 +371,6 @@ function PlateCalculator({ unit, preset }) {
 
   return (
     <div className="wt-panel wt-plate-panel" role="tabpanel" id="wt-panel-plates" aria-labelledby="wt-tab-plates">
-      <div className="wt-intro">
-        <h3>Load the bar without the guesswork.</h3>
-        <p>Enter the total weight, then match the plates shown for one side.</p>
-      </div>
-
       <div className="wt-field-grid">
         <NumericField
           id="wt-target-weight"
@@ -430,11 +423,6 @@ function WarmupCalculator({ unit, preset }) {
 
   return (
     <div className="wt-panel wt-warmup-panel" role="tabpanel" id="wt-panel-warmup" aria-labelledby="wt-tab-warmup">
-      <div className="wt-intro">
-        <h3>Arrive ready, not fatigued.</h3>
-        <p>A four-set ramp toward your first working set.</p>
-      </div>
-
       <div className="wt-working-control">
         <NumericField
           id="wt-working-weight"
@@ -459,16 +447,14 @@ function WarmupCalculator({ unit, preset }) {
       <section className="wt-ramp" aria-labelledby="wt-ramp-title" aria-live="polite">
         <div className="wt-section-head wt-ramp-head">
           <div>
-            <h3 id="wt-ramp-title">Your ramp</h3>
+            <h3 id="wt-ramp-title">Warm-up sets</h3>
             <p>Keep every rep fast and controlled.</p>
           </div>
-          <span className="wt-ramp-count">4 SETS</span>
         </div>
 
         <ol className="wt-warmup-list">
-          {sets.map((set, index) => (
+          {sets.map((set) => (
             <li className="wt-warmup-row" key={set.percent}>
-              <span className="wt-warmup-index">{String(index + 1).padStart(2, '0')}</span>
               <span className="wt-warmup-progress" aria-hidden="true">
                 <i style={{ '--wt-ramp-width': set.percent + '%' }} />
               </span>
@@ -478,14 +464,14 @@ function WarmupCalculator({ unit, preset }) {
               </span>
               <span className="wt-warmup-reps">
                 <strong>{set.reps}</strong>
-                <small>REPS</small>
+                <small>reps</small>
               </span>
             </li>
           ))}
         </ol>
 
         <div className="wt-working-destination">
-          <span><Target size={16} /> WORKING SET</span>
+          <span>Working set</span>
           <strong>{formatWeight(working)} <small>{unit}</small></strong>
         </div>
       </section>
@@ -560,9 +546,7 @@ export function SetOptions({ set, onChangeType, onChangeRpe, onDelete, onClose }
     <section className="wt-set-options" aria-label="Set options">
       <header className="wt-header wt-set-header">
         <div>
-          <span className="wt-kicker">{setNumber ? 'SET ' + setNumber : 'WORKOUT SET'}</span>
-          <h2>Set type</h2>
-          <p>Mark the intent so your log reads clearly later.</p>
+          <h2>{setNumber ? 'Set ' + setNumber : 'Set type'}</h2>
         </div>
         {onClose && (
           <button className="wt-close" type="button" onClick={onClose} aria-label="Close set options">

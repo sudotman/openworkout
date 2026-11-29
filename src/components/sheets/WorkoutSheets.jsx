@@ -33,7 +33,7 @@ export function WorkoutDaySheet({ workouts, unit, distanceUnit, exerciseMap, ope
     <div className="sheet-content workout-day-sheet">
       <SheetHeading
         title={formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}
-        body={workouts.length + ' sessions completed.'}
+        body={workouts.length + ' sessions'}
       />
       <div className="workout-day-list">
         {workouts.map((workout) => {
@@ -136,9 +136,8 @@ export function WorkoutDetail({
   return (
     <div className="sheet-content workout-detail">
       <SheetHeading
-        eyebrow={formatDate(workout.startedAt, { weekday: 'long', day: 'numeric', month: 'long' })}
         title={workout.name}
-        body={summaryBody}
+        body={formatDate(workout.startedAt, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + summaryBody}
       />
       <div className="workout-detail-actions">
         <button onClick={editing ? stopEditing : startEditing} aria-pressed={editing}>
@@ -153,21 +152,20 @@ export function WorkoutDetail({
       {editing && (
         <div className="workout-edit-form">
           <label>
-            <span>WORKOUT NAME</span>
+            <span>Name</span>
             <input value={name} onChange={(event) => setName(event.target.value)} />
           </label>
           <label>
-            <span>DATE</span>
+            <span>Date</span>
             <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
           </label>
-          <p>Correct any logged set below. Records and volume update when you save.</p>
         </div>
       )}
       {cardio.distanceKm > 0 && (
         <div className="workout-cardio-summary">
-          <div><span>DISTANCE</span><strong>{formatCardioDistance(cardio.distanceKm, distanceUnit)} <small>{distanceUnit}</small></strong></div>
-          <div><span>PACE</span><strong>{formatCardioPace(cardio.paceSecondsPerKm, distanceUnit)}</strong></div>
-          <div><span>AVG SPEED</span><strong>{formatCardioSpeed(cardio.averageSpeedKph, distanceUnit)}</strong></div>
+          <div><span>Distance</span><strong>{formatCardioDistance(cardio.distanceKm, distanceUnit)} <small>{distanceUnit}</small></strong></div>
+          <div><span>Pace</span><strong>{formatCardioPace(cardio.paceSecondsPerKm, distanceUnit)}</strong></div>
+          <div><span>Average speed</span><strong>{formatCardioSpeed(cardio.averageSpeedKph, distanceUnit)}</strong></div>
         </div>
       )}
       <div className="workout-detail-list">
@@ -248,7 +246,7 @@ export function WorkoutDetail({
                 <div className="readonly-sets">
                   {item.sets.filter((set) => set.completed).map((set, setIndex) => (
                     <div key={set.id}>
-                      <span>{trackingType === 'cardio' ? 'SPLIT' : 'SET'} {setIndex + 1}</span>
+                      <span>{trackingType === 'cardio' ? 'Split' : 'Set'} {setIndex + 1}</span>
                       <strong>{completedSetLabel(set, trackingType, unit, distanceUnit)}</strong>
                       <small>{set.rpe ? 'RPE ' + set.rpe : '—'}</small>
                     </div>
@@ -262,7 +260,7 @@ export function WorkoutDetail({
       </div>
       {workout.notes && (
         <div className="session-note-detail">
-          <span>SESSION NOTES</span>
+          <span>Notes</span>
           <p>{workout.notes}</p>
         </div>
       )}
@@ -278,7 +276,7 @@ export function WorkoutDetail({
         </button>
       ) : !editing && (
         <div className="delete-history-confirm">
-          <span>Delete this workout permanently?</span>
+          <span>Delete this workout?</span>
           <button onClick={() => setDeleteArmed(false)}>Cancel</button>
           <button onClick={() => deleteWorkout(workout.id)}>Delete</button>
         </div>
@@ -304,34 +302,31 @@ export function FinishWorkoutSheet({ workout, elapsedSeconds, unit, distanceUnit
       <span className="confirm-icon confirm-icon--success"><Check size={25} /></span>
       <SheetHeading
         title="Finish workout?"
-        body={routineChanged
-          ? 'You changed the exercise lineup. Choose what should happen to the routine.'
-          : 'Review the summary before you save.'}
+        body={routineChanged ? 'You changed the exercises. Update the routine to match?' : undefined}
       />
       <div className="finish-summary">
         {hybrid ? (
           <>
-            <div><span>DISTANCE</span><strong>{formatCardioDistance(cardio.distanceKm, distanceUnit)} <small>{distanceUnit}</small></strong></div>
-            <div><span>PACE</span><strong>{formatCardioPace(cardio.paceSecondsPerKm, distanceUnit)}</strong></div>
-            <div><span>LIFT VOLUME</span><strong>{compactNumber(workoutVolume(workout))} <small>{unit}</small></strong></div>
+            <div><span>Distance</span><strong>{formatCardioDistance(cardio.distanceKm, distanceUnit)} <small>{distanceUnit}</small></strong></div>
+            <div><span>Pace</span><strong>{formatCardioPace(cardio.paceSecondsPerKm, distanceUnit)}</strong></div>
+            <div><span>Lift volume</span><strong>{compactNumber(workoutVolume(workout))} <small>{unit}</small></strong></div>
           </>
         ) : cardioOnly ? (
           <>
-            <div><span>TIME</span><strong>{formatDuration(cardio.totalDurationSeconds || elapsedSeconds)}</strong></div>
-            <div><span>DISTANCE</span><strong>{formatCardioDistance(cardio.distanceKm, distanceUnit)} <small>{distanceUnit}</small></strong></div>
-            <div><span>PACE</span><strong>{formatCardioPace(cardio.paceSecondsPerKm, distanceUnit)}</strong></div>
+            <div><span>Time</span><strong>{formatDuration(cardio.totalDurationSeconds || elapsedSeconds)}</strong></div>
+            <div><span>Distance</span><strong>{formatCardioDistance(cardio.distanceKm, distanceUnit)} <small>{distanceUnit}</small></strong></div>
+            <div><span>Pace</span><strong>{formatCardioPace(cardio.paceSecondsPerKm, distanceUnit)}</strong></div>
           </>
         ) : (
           <>
-            <div><span>TIME</span><strong>{formatDuration(elapsedSeconds)}</strong></div>
-            <div><span>SETS</span><strong>{completedSetCount(workout)}</strong></div>
-            <div><span>VOLUME</span><strong>{compactNumber(workoutVolume(workout))} <small>{unit}</small></strong></div>
+            <div><span>Time</span><strong>{formatDuration(elapsedSeconds)}</strong></div>
+            <div><span>Sets</span><strong>{completedSetCount(workout)}</strong></div>
+            <div><span>Volume</span><strong>{compactNumber(workoutVolume(workout))} <small>{unit}</small></strong></div>
           </>
         )}
       </div>
       {routineChanged ? (
         <div className="finish-routine-actions">
-          <span>ROUTINE CHANGES</span>
           <button className="button button--accent button--wide" onClick={() => finishWorkout('update')}>
             <Check size={18} /> Update {sourceRoutine.name}
           </button>
@@ -348,13 +343,12 @@ export function FinishWorkoutSheet({ workout, elapsedSeconds, unit, distanceUnit
         </button>
       ) : (
         <div className="finish-routine-actions">
-          <span>SAVE THIS SESSION</span>
           <button
             className="button button--accent button--wide"
             onClick={() => finishWorkout('create')}
             disabled={!canCreateRoutine}
           >
-            <ListPlus size={18} /> Save workout + new routine
+            <ListPlus size={18} /> Save and make a routine
           </button>
           <button className="button button--ghost button--wide" onClick={() => finishWorkout('none')}>
             Save workout only

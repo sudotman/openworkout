@@ -11,29 +11,12 @@
   text-align: center;
 }
 
-.share-record-mark {
-  display: block;
-  width: 10px;
-  height: 10px;
-  margin: 0 auto 20px;
-  background: var(--accent);
-  border-radius: 50%;
-}
-
 .share-workout-copy h2 {
   max-width: 420px;
-  margin: 8px auto 0;
+  margin: 0 auto;
   font-size: clamp(29px, 8vw, 42px);
   line-height: 0.98;
   letter-spacing: -0.055em;
-}
-
-.share-workout-copy > p {
-  max-width: 420px;
-  margin: 12px auto 0;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  line-height: 1.55;
 }
 
 .share-session-facts {
@@ -62,8 +45,7 @@
 .share-session-facts span {
   overflow: hidden;
   color: var(--muted);
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.05em;
+  font: 500 var(--text-xs)/1 var(--sans);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -75,23 +57,6 @@
   text-overflow: ellipsis;
 }
 
-.share-workout-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: 420px;
-  margin: 12px auto 0;
-  padding-top: 0;
-  color: var(--muted);
-  border-top: 0;
-  font: 500 var(--text-label)/1 var(--mono);
-}
-
-.share-workout-meta strong {
-  color: var(--ink);
-  font-weight: 500;
-}
-
 .share-workout-actions {
   display: grid;
   max-width: 420px;
@@ -101,15 +66,6 @@
 
 .share-workout-actions .button {
   min-height: 48px;
-}
-
-.share-privacy-note {
-  display: block;
-  max-width: 420px;
-  margin: 9px auto 0;
-  color: var(--muted);
-  font-size: var(--text-xs);
-  line-height: 1.45;
 }
 
 .share-card-preview {
@@ -200,13 +156,9 @@
     text-align: left;
   }
 
-  .share-record-mark,
   .share-workout-copy h2,
-  .share-workout-copy > p,
   .share-session-facts,
-  .share-workout-meta,
-  .share-workout-actions,
-  .share-privacy-note {
+  .share-workout-actions {
     margin-left: 0;
   }
 
@@ -224,10 +176,6 @@
     order: -1;
     width: min(58vw, 248px);
   }
-
-  .share-record-mark {
-    display: none;
-  }
 }
 
 @media (max-height: 760px) and (max-width: 759px) {
@@ -239,9 +187,7 @@
     gap: 18px;
   }
 
-  .share-workout-copy > p,
-  .share-session-facts,
-  .share-workout-meta {
+  .share-session-facts {
     display: none;
   }
 }

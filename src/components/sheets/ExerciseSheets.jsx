@@ -4,14 +4,12 @@ import {
   ArrowUp,
   Check,
   ChevronRight,
-  Info,
   Link2,
   Plus,
   Search,
   Settings,
   TimerReset,
   Trash2,
-  Zap,
 } from 'lucide-react'
 import { useState } from 'react'
 import { equipmentOptions, muscleGroups } from '../../data/exercises.js'
@@ -34,10 +32,7 @@ export function ExercisePicker({ allExercises, currentIds, addExercise, openDeta
 
   return (
     <div className="sheet-content picker-content">
-      <SheetHeading
-        title="Add an exercise"
-        body={'Search all ' + allExercises.length + ' exercises.'}
-      />
+      <SheetHeading title="Add an exercise" />
       <label className="search-box search-box--sheet">
         <Search size={19} />
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search exercises" autoFocus />
@@ -59,7 +54,6 @@ export function ExercisePicker({ allExercises, currentIds, addExercise, openDeta
           return (
             <div className="picker-row" key={exercise.id}>
               <button className="picker-details" onClick={() => openDetails(exercise.id)}>
-                <span className="directory-monogram">{exercise.name.split(' ').slice(0, 2).map((word) => word[0]).join('')}</span>
                 <span>
                   <strong>{exercise.name}</strong>
                   <small>{exercise.primaryMuscle} · {exercise.equipment}</small>
@@ -96,9 +90,8 @@ export function ExerciseDetail({
   return (
     <div className="sheet-content exercise-detail">
       <SheetHeading
-        eyebrow={exercise.primaryMuscle + ' · ' + exercise.equipment}
         title={exercise.name}
-        body={exercise.pattern + ' · ' + exercise.difficulty}
+        body={[exercise.primaryMuscle, exercise.equipment, exercise.difficulty].join(' · ')}
         back={goBack}
       />
 
@@ -106,14 +99,11 @@ export function ExerciseDetail({
 
       <div className="instruction-layout">
         <section>
-          <div className="instruction-title">
-            <span>HOW TO</span>
-            <small>{exercise.instructions.length} STEPS</small>
-          </div>
+          <h3 className="instruction-title">How to</h3>
           <ol className="instruction-steps">
             {exercise.instructions.map((instruction, index) => (
               <li key={instruction}>
-                <span>{String(index + 1).padStart(2, '0')}</span>
+                <span>{index + 1}</span>
                 <p>{instruction}</p>
               </li>
             ))}
@@ -121,18 +111,12 @@ export function ExerciseDetail({
         </section>
 
         <aside className="cue-panel">
-          <div className="instruction-title">
-            <span>COACHING CUES</span>
-          </div>
+          <h3 className="instruction-title">Cues</h3>
           <ul>
             {exercise.cues.map((cue) => (
-              <li key={cue}><Zap size={14} fill="currentColor" /> {cue}</li>
+              <li key={cue}>{cue}</li>
             ))}
           </ul>
-          <div className="safety-note">
-            <Info size={17} />
-            <p>Use a load you can control. Stop if you feel sharp pain, dizziness, or unusual discomfort.</p>
-          </div>
         </aside>
       </div>
 
@@ -171,24 +155,19 @@ export function ExerciseActionsSheet({
   const item = workout?.exercises[index]
   return (
     <div className="sheet-content compact-menu-sheet">
-      <SheetHeading
-        title="Adjust exercise"
-        body="Reorder the session, create a superset, or remove this exercise."
-      />
+      <SheetHeading title="Exercise options" />
       <div className="exercise-action-list">
         <button onClick={() => moveExercise(workoutExerciseId, -1)} disabled={index <= 0}>
-          <span><ArrowUp size={17} /></span><div><strong>Move up</strong><small>Earlier in this workout</small></div><ChevronRight size={18} />
+          <span><ArrowUp size={17} /></span><div><strong>Move up</strong></div>
         </button>
         <button onClick={() => moveExercise(workoutExerciseId, 1)} disabled={index < 0 || index >= workout.exercises.length - 1}>
-          <span><ArrowDown size={17} /></span><div><strong>Move down</strong><small>Later in this workout</small></div><ChevronRight size={18} />
+          <span><ArrowDown size={17} /></span><div><strong>Move down</strong></div>
         </button>
         <button onClick={() => toggleSuperset(workoutExerciseId)} disabled={workout?.exercises.length < 2}>
           <span><Link2 size={17} /></span>
           <div>
-            <strong>{item?.supersetId ? 'Remove superset' : 'Pair as superset'}</strong>
-            <small>{item?.supersetId ? 'Unlink the grouped exercises' : 'Link with the adjacent exercise'}</small>
+            <strong>{item?.supersetId ? 'Remove superset' : 'Superset with next exercise'}</strong>
           </div>
-          <ChevronRight size={18} />
         </button>
         <button onClick={() => openBaseWeight(workoutExerciseId)}>
           <span><Anchor size={17} /></span>
@@ -196,8 +175,8 @@ export function ExerciseActionsSheet({
             <strong>Base weight</strong>
             <small>
               {normalizeBaseWeight(item?.baseWeight)
-                ? 'Starts at ' + formatLoad(item.baseWeight) + ' ' + unit + ' — you log what you add'
-                : 'Log only what you add to the bar'}
+                ? formatLoad(item.baseWeight) + ' ' + unit + ' · you log what you add'
+                : 'None'}
             </small>
           </div>
           <ChevronRight size={18} />
@@ -205,7 +184,7 @@ export function ExerciseActionsSheet({
         <div className="exercise-rest-option">
           <div>
             <span><TimerReset size={17} /></span>
-            <div><strong>Rest after sets</strong><small>Override the default for this exercise</small></div>
+            <div><strong>Rest after sets</strong></div>
           </div>
           <div>
             {[60, 90, 120, 180].map((seconds) => (
@@ -220,7 +199,7 @@ export function ExerciseActionsSheet({
           </div>
         </div>
         <button className="is-danger" onClick={() => removeExercise(workoutExerciseId)}>
-          <span><Trash2 size={17} /></span><div><strong>Remove exercise</strong><small>Delete its sets from this session</small></div><ChevronRight size={18} />
+          <span><Trash2 size={17} /></span><div><strong>Remove exercise</strong></div>
         </button>
       </div>
       <button className="button button--ghost button--wide" onClick={close}>Cancel</button>
@@ -236,13 +215,13 @@ export function SessionMenuSheet({ openPicker, openSettings, openDiscard, close 
       <SheetHeading title="Workout options" />
       <div className="exercise-action-list">
         <button onClick={openPicker}>
-          <span><Plus size={17} /></span><div><strong>Add exercise</strong><small>From the library or your own</small></div><ChevronRight size={18} />
+          <span><Plus size={17} /></span><div><strong>Add exercise</strong></div>
         </button>
         <button onClick={openSettings}>
-          <span><Settings size={17} /></span><div><strong>Settings</strong><small>Units, rest timer, theme, backups</small></div><ChevronRight size={18} />
+          <span><Settings size={17} /></span><div><strong>Settings</strong></div>
         </button>
         <button className="is-danger" onClick={openDiscard}>
-          <span><Trash2 size={17} /></span><div><strong>Discard workout</strong><small>Remove this session and its sets</small></div><ChevronRight size={18} />
+          <span><Trash2 size={17} /></span><div><strong>Discard workout</strong></div>
         </button>
       </div>
       <button className="button button--ghost button--wide" onClick={close}>Cancel</button>
@@ -261,10 +240,7 @@ export function BaseWeightSheet({ exercise, item, unit, onSave, onClose }) {
     <div className="sheet-content base-weight-sheet">
       <SheetHeading
         title="Base weight"
-        body={
-          'What ' + (exercise?.name || 'this exercise') + ' weighs before you add anything — the bar, or a loaded carriage. ' +
-          'You then log only what you put on, and the total is kept for you.'
-        }
+        body="What it weighs empty — the bar or the sled. You log only what you add; the total is saved."
       />
 
       <div className="base-weight-presets" role="group" aria-label="Common base weights">
@@ -282,7 +258,7 @@ export function BaseWeightSheet({ exercise, item, unit, onSave, onClose }) {
       </div>
 
       <label className="base-weight-custom">
-        <span>OR ENTER IT EXACTLY</span>
+        <span>Or enter it</span>
         <div>
           <input
             inputMode="decimal"
@@ -322,10 +298,6 @@ export function BaseWeightSheet({ exercise, item, unit, onSave, onClose }) {
         <button className="button button--ghost button--wide" onClick={onClose}>Cancel</button>
       </div>
 
-      <p className="base-weight-note">
-        Remembered for {exercise?.name || 'this exercise'} in future workouts. Weights you have
-        already logged keep their total.
-      </p>
     </div>
   )
 }
@@ -352,35 +324,32 @@ export function CustomExerciseSheet({ initial, onSave }) {
   }
   return (
     <div className="sheet-content custom-exercise-sheet">
-      <SheetHeading
-        title={initial ? 'Edit exercise' : 'Create exercise'}
-        body="Add an exercise that is not in the built-in library."
-      />
+      <SheetHeading title={initial ? 'Edit exercise' : 'New exercise'} />
       <div className="custom-form-grid">
         <label className="custom-form-wide">
-          <span>EXERCISE NAME</span>
+          <span>Name</span>
           <input value={form.name} onChange={(event) => update('name', event.target.value)} placeholder="e.g. Cable Bayesian Curl" autoFocus />
         </label>
         <label>
-          <span>PRIMARY MUSCLE</span>
+          <span>Primary muscle</span>
           <select value={form.primaryMuscle} onChange={(event) => update('primaryMuscle', event.target.value)}>
             {muscleGroups.map((group) => <option key={group}>{group}</option>)}
           </select>
         </label>
         <label>
-          <span>EQUIPMENT</span>
+          <span>Equipment</span>
           <select value={form.equipment} onChange={(event) => update('equipment', event.target.value)}>
             {equipmentOptions.map((option) => <option key={option}>{option}</option>)}
           </select>
         </label>
         <label>
-          <span>DIFFICULTY</span>
+          <span>Difficulty</span>
           <select value={form.difficulty} onChange={(event) => update('difficulty', event.target.value)}>
             {['Beginner', 'Intermediate', 'Advanced'].map((option) => <option key={option}>{option}</option>)}
           </select>
         </label>
         <label>
-          <span>TRACKING STYLE</span>
+          <span>Tracking</span>
           <select value={form.trackingType} onChange={(event) => update('trackingType', event.target.value)}>
             <option value="weight-reps">Weight + reps</option>
             <option value="duration">Duration</option>
@@ -389,20 +358,20 @@ export function CustomExerciseSheet({ initial, onSave }) {
           </select>
         </label>
         <label className="custom-form-wide">
-          <span>MOVEMENT PATTERN</span>
+          <span>Movement pattern</span>
           <input value={form.pattern} onChange={(event) => update('pattern', event.target.value)} placeholder="e.g. Elbow flexion" />
         </label>
         <label className="custom-form-wide">
-          <span>INSTRUCTIONS · ONE STEP PER LINE</span>
+          <span>Instructions, one step per line</span>
           <textarea rows={4} value={form.instructions} onChange={(event) => update('instructions', event.target.value)} placeholder={'Set up the cable just above floor height.\nKeep the upper arm behind your torso.\nCurl without moving the shoulder.'} />
         </label>
         <label className="custom-form-wide">
-          <span>COACHING CUES · ONE PER LINE</span>
+          <span>Cues, one per line</span>
           <textarea rows={3} value={form.cues} onChange={(event) => update('cues', event.target.value)} placeholder={'Keep the elbow still.\nControl the return.'} />
         </label>
       </div>
       <button className="button button--accent button--wide" onClick={save} disabled={!form.name.trim()}>
-        {initial ? <Check size={18} /> : <Plus size={18} />} {initial ? 'Save changes' : 'Save custom exercise'}
+        {initial ? <Check size={18} /> : <Plus size={18} />} {initial ? 'Save changes' : 'Save exercise'}
       </button>
     </div>
   )

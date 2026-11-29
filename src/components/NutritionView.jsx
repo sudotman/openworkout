@@ -18,7 +18,6 @@ import {
   SlidersHorizontal,
   Target,
   Trash2,
-  TrendingUp,
   X,
 } from 'lucide-react'
 import {
@@ -125,7 +124,7 @@ function DayHero({ entries, target, recommendation, onLog }) {
     <section className={`nutrition-hero ${reached ? 'is-complete' : ''}`}>
       <div className="nutrition-hero-top">
         <div>
-          <span className="nutrition-kicker"><CircleGauge size={12} /> DAILY PROTEIN</span>
+          <span className="nutrition-label">Protein</span>
           <div className="protein-score">
             <strong>{numberLabel(totals.protein)}</strong>
             <span>g <i>/ {target}</i></span>
@@ -207,7 +206,6 @@ function SmartSuggestions({ remaining, profile, recentFoodIds, foods, onQuickAdd
         <div>
           <h2>{remaining > 0 ? `Foods that close the ${remaining}g gap` : 'Foods for the rest of the day'}</h2>
         </div>
-        <small>Matched to your goal and diet</small>
       </div>
       <div className="suggestion-grid">
         {suggestions.map((food) => (
@@ -219,7 +217,7 @@ function SmartSuggestions({ remaining, profile, recentFoodIds, foods, onQuickAdd
             </span>
             <span className="suggestion-protein"><b>+{food.protein}</b>g</span>
             <Plus size={15} />
-            {remaining > 0 && food.protein >= remaining && <i className="best-fit">CLOSES THE GAP</i>}
+            {remaining > 0 && food.protein >= remaining && <i className="best-fit">Closes the gap</i>}
           </button>
         ))}
       </div>
@@ -344,7 +342,7 @@ function PatternsView({ nutrition, target }) {
   return (
     <div className="patterns-layout">
       <section className="pattern-hero">
-        <span className="nutrition-kicker"><TrendingUp size={12} /> LAST 14 DAYS</span>
+        <span className="nutrition-label">Last 14 days</span>
         <div className="pattern-summary">
           <div><strong>{average}<small>g</small></strong><span>average on logged days</span></div>
           <div><strong>{hitDays}<small> / {loggedDays.length}</small></strong><span>targets reached</span></div>
@@ -373,7 +371,7 @@ function PatternsView({ nutrition, target }) {
           <article>
             <span className="insight-icon"><CircleGauge size={20} /></span>
             <div>
-              <small>LARGEST SOURCE</small>
+              <small>Largest source</small>
               <strong>{anchorMeal.label}</strong>
               <p>{anchorMeal.protein}g of the {totalLoggedProtein}g logged over these 14 days, or {Math.round((anchorMeal.protein / totalLoggedProtein) * 100)}%.</p>
             </div>
@@ -381,7 +379,7 @@ function PatternsView({ nutrition, target }) {
           <article>
             <span className="insight-icon"><Target size={20} /></span>
             <div>
-              <small>SHORTFALL ON MISSED DAYS</small>
+              <small>Shortfall on missed days</small>
               <strong>{missDays.length ? `${averageShortfall}g` : 'None'}</strong>
               <p>{missDays.length
                 ? `Averaged over the ${missDays.length} logged ${missDays.length === 1 ? 'day' : 'days'} that finished under ${target}g.`
@@ -416,7 +414,6 @@ function FoodsView({ foods, recentFoodIds, onCreate, onEdit, onQuickLog }) {
       <section className="foods-intro">
         <div>
           <h2>Foods</h2>
-          <p>Edit the serving or nutrition values on any preset, or add your own.</p>
         </div>
         <button className="button button--accent" onClick={onCreate}><Plus size={17} /> Add food</button>
       </section>
@@ -439,7 +436,7 @@ function FoodsView({ foods, recentFoodIds, onCreate, onEdit, onQuickLog }) {
           <article className="food-preset-row" key={food.id}>
             <span className="food-monogram">{food.name.slice(0, 2).toUpperCase()}</span>
             <div className="food-preset-main">
-              <div><strong>{food.name}</strong>{food.custom && <i>CUSTOM</i>}{food.modified && <i>EDITED</i>}</div>
+              <div><strong>{food.name}</strong>{food.custom && <i>Custom</i>}{food.modified && <i>Edited</i>}</div>
               <small>{food.detail} · {food.serving}</small>
             </div>
             <div className="food-preset-values">
@@ -530,7 +527,7 @@ function GoalSetup({ profile, onSave, linkedWeight }) {
       </section>
 
       <aside className="recommendation-card">
-        <span className="nutrition-kicker"><CircleGauge size={12} /> RECOMMENDED TARGET</span>
+        <span className="nutrition-label">Recommended</span>
         <div className="recommendation-number"><strong>{preview.target}</strong><span>grams<br />per day</span></div>
         <div className="recommendation-range"><span>Useful range</span><strong>{preview.range.low}–{preview.range.high}g</strong></div>
         <div className="formula-stack">
@@ -593,7 +590,6 @@ function FoodEditor({ food, onClose, onSave, onDelete, onReset }) {
       <motion.section className="food-logger food-editor" initial={{ opacity: 0, y: 28, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 18, scale: 0.98 }} role="dialog" aria-modal="true" aria-labelledby="food-editor-title">
         <button className="food-logger-close" onClick={onClose} aria-label="Close food editor"><X size={20} /></button>
         <div className="food-logger-head">
-          <span className="nutrition-kicker">{food ? 'EDIT FOOD PRESET' : 'NEW FOOD PRESET'}</span>
           <h2 id="food-editor-title">{food ? `Edit ${food.name}` : 'New food'}</h2>
           <p>{food?.builtIn ? 'Your changes only affect future logs; previous days stay intact.' : 'Use the values on the package or recipe.'}</p>
         </div>
@@ -672,7 +668,6 @@ function FoodLogger({ meal, onClose, onAdd, onManageFoods, diet, foods }) {
           <div className="food-detail-step">
             <button className="food-logger-back" onClick={() => setSelected(null)}><ArrowLeft size={17} /> All foods</button>
             <span className="food-monogram food-monogram--large">{selected.name.slice(0, 2).toUpperCase()}</span>
-            <span className="nutrition-kicker">ADD TO {slot.label.toUpperCase()}</span>
             <h2 id="food-logger-title">{selected.name}</h2>
             <p>{selected.detail} · {selected.serving}</p>
             <div className="serving-stepper">
@@ -689,9 +684,7 @@ function FoodLogger({ meal, onClose, onAdd, onManageFoods, diet, foods }) {
         ) : (
           <>
             <div className="food-logger-head">
-              <span className="nutrition-kicker">LOG {slot.label.toUpperCase()}</span>
-              <h2 id="food-logger-title">What did you eat?</h2>
-              <p>Search your foods, or edit the list when a label differs.</p>
+              <h2 id="food-logger-title">Add to {slot.label.toLowerCase()}</h2>
             </div>
             <button className="food-logger-manage" onClick={onManageFoods}><SlidersHorizontal size={16} /><span><strong>Add or edit foods</strong><small>Brands, servings and nutrition values</small></span><ChevronRight size={16} /></button>
             <label className="food-search"><Search size={18} /><input autoFocus value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search foods" />{search && <button onClick={() => setSearch('')}><X size={15} /></button>}</label>
@@ -822,7 +815,6 @@ export function NutritionView({ nutrition, updateNutrition, latestWeightKg, noti
       <header className="nutrition-header">
         <div>
           <h1>Protein</h1>
-          <p>One number to aim at, logged meal by meal.</p>
         </div>
         <button
           className="button button--dark nutrition-log-desktop"

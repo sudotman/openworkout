@@ -1,181 +1,178 @@
-import {
-  ChevronRight,
-  Database,
-  Download,
-  Play,
-  Plus,
-} from 'lucide-react'
-import { ViewHeader } from '../components/AppChrome.jsx'
-import { formatCardioDistance, formatCardioPace, getCardioSummary } from '../lib/cardio.js'
-import { compactNumber, formatDate, getGreeting } from '../lib/format.js'
-import { completedSetCount, TEMPLATES, workoutVolume } from '../lib/workout.js'
+import { Download, Play, Plus } from 'lucide-react'
+import { formatDate } from '../lib/format.js'
+import { agoLabel, muscleRecency, rankRoutines, recentRecords, weekSummary } from '../lib/insights.js'
+import { formatLoad } from '../lib/base-weight.js'
 
-export function TrainView({ workouts, routines, unit, distanceUnit, exerciseMap, hasStarterData, clearStarterData, startWorkout, openWorkout, backupReminder, exportBackup, snoozeBackupReminder }) {
-  const latestWorkout = workouts[0]
-  const getStoredRoutine = (template) => routines.find(
-    (routine) => routine.id === template.id || routine.id === 'routine-' + template.id,
-  ) || template
-  const weekCutoff = Date.now() - 7 * 86400000
-  const weekWorkouts = workouts.filter((workout) => new Date(workout.startedAt).getTime() >= weekCutoff)
-  const weekSets = weekWorkouts.reduce((total, workout) => total + completedSetCount(workout), 0)
-  const weekVolume = weekWorkouts.reduce((total, workout) => total + workoutVolume(workout), 0)
-  const weekCardio = weekWorkouts.reduce((summary, workout) => {
-    const cardio = getCardioSummary(workout, exerciseMap)
-    return {
-      distanceKm: summary.distanceKm + cardio.distanceKm,
-    }
-  }, { distanceKm: 0 })
-  const latestCardio = latestWorkout ? getCardioSummary(latestWorkout, exerciseMap) : null
-  const featuredRoutine = getStoredRoutine(TEMPLATES[0])
-  const featuredCount = featuredRoutine.exerciseIds?.length || 0
-  const featuredLast = workouts.find(
-    (workout) => workout.sourceRoutineId === featuredRoutine.id || workout.name === featuredRoutine.name,
-  )
+const HERO_EXERCISES = 6
+
+function prescriptionLabel(prescription) {
+  if (!prescription?.sets) return ''
+  const { sets, minReps, maxReps } = prescription
+  if (minReps && maxReps) return sets + ' × ' + (minReps === maxReps ? minReps : minReps + '–' + maxReps)
+  return sets + (sets === 1 ? ' set' : ' sets')
+}
+
+function lastDoneLabel(entry) {
+  if (entry.days == null) return 'Not done yet'
+  return entry.days < 2 ? agoLabel(entry.days) : 'Last done ' + agoLabel(entry.days).toLowerCase()
+}
+
+export function TrainView({ workouts, routines, unit, exerciseMap, hasStarterData, clearStarterData, startWorkout, backupReminder, exportBackup, snoozeBackupReminder }) {
+  const ranked = rankRoutines(routines, workouts)
+  const [next, ...rest] = ranked
+  const muscles = muscleRecency(workouts, exerciseMap)
+  const week = weekSummary(workouts)
+  const records = recentRecords(workouts, exerciseMap).slice(0, 4)
+  const hasHistory = workouts.length > 0
+  const exerciseName = (id) => exerciseMap.get(id)?.name || 'Exercise'
 
   return (
-    <div className="train-view content-width">
-      <ViewHeader
-        eyebrow={formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}
-        title={getGreeting() + '.'}
-        action={
-          <button className="button button--dark desktop-action" onClick={() => startWorkout(null)}>
-            <Plus size={17} /> Empty workout
-          </button>
-        }
-      />
-
+    <div className="home content-width">
       {hasStarterData && (
-        <div className="starter-banner">
-          <Database size={16} />
-          <p><strong>Sample data is loaded.</strong> Clear it before you log your first session.</p>
+        <div className="home-notice">
+          <p>You’re looking at sample data. Clear it before logging your first session.</p>
           <button onClick={clearStarterData}>Clear</button>
         </div>
       )}
 
       {backupReminder && (
-        <div className="starter-banner">
-          <Download size={16} />
-          <p>
-            <strong>{backupReminder}.</strong> Your log lives only in this browser.
-          </p>
-          <span className="starter-banner-actions">
-            <button onClick={snoozeBackupReminder}>Later</button>
-            <button onClick={exportBackup}>Back up</button>
+        <div className="home-notice">
+          <p>{backupReminder}. Your log is only stored in this browser.</p>
+          <span className="home-notice-actions">
+            <button className="is-quiet" onClick={snoozeBackupReminder}>Later</button>
+            <button onClick={exportBackup}><Download size={14} /> Back up</button>
           </span>
         </div>
       )}
 
-      <div className="train-layout">
-        <div className="train-primary">
-          <section className="session-hero">
-            <div className="session-hero-content">
-              <h2>{featuredRoutine.name}</h2>
-              <div className="hero-meta">
-                <span>{featuredCount} {featuredCount === 1 ? 'exercise' : 'exercises'}</span>
-                <span>
-                  {featuredLast
-                    ? 'Last trained ' + formatDate(featuredLast.startedAt, { day: 'numeric', month: 'short' })
-                    : 'Not trained yet'}
-                </span>
-              </div>
-              <button className="button button--accent button--large" onClick={() => startWorkout(featuredRoutine)}>
-                <Play size={18} fill="currentColor" />
-                Start workout
+      <div className="home-grid">
+        <div className="home-main">
+          {next ? (
+            <section className="home-next" aria-labelledby="home-next-name">
+              <h1 id="home-next-name">{next.routine.name}</h1>
+              <p className="home-meta">
+                {lastDoneLabel(next)}
+                {next.minutes ? ' · about ' + next.minutes + ' min' : ''}
+              </p>
+              <ol className="home-next-list">
+                {next.routine.exerciseIds.slice(0, HERO_EXERCISES).map((id) => (
+                  <li key={id}>
+                    <span>{exerciseName(id)}</span>
+                    <small>{prescriptionLabel(next.routine.prescriptions?.[id])}</small>
+                  </li>
+                ))}
+                {next.routine.exerciseIds.length > HERO_EXERCISES && (
+                  <li className="home-next-more">+{next.routine.exerciseIds.length - HERO_EXERCISES} more</li>
+                )}
+              </ol>
+              <button className="button button--accent button--large home-start" onClick={() => startWorkout(next.routine)}>
+                <Play size={16} fill="currentColor" /> Start
               </button>
-            </div>
-          </section>
+            </section>
+          ) : (
+            <section className="home-next home-next--empty">
+              <h1>No routines yet</h1>
+              <p className="home-meta">Start an empty workout, then save it as a routine when you finish.</p>
+              <button className="button button--accent button--large home-start" onClick={() => startWorkout(null)}>
+                <Play size={16} fill="currentColor" /> Empty workout
+              </button>
+            </section>
+          )}
 
-          <section className="section-block">
-            <div className="section-heading">
-              <div>
-                <span className="section-kicker">ROUTINES</span>
-                <h2>Quick start</h2>
-              </div>
-              <button className="text-button mobile-empty" onClick={() => startWorkout(null)}>
-                Empty workout <Plus size={16} />
-              </button>
-            </div>
-            <div className="template-list">
-              {TEMPLATES.slice(1).map((template, index) => (
-                <button
-                  key={template.id}
-                  className="template-row"
-                  onClick={() => startWorkout(getStoredRoutine(template))}
-                >
-                  <span className="template-index">0{index + 1}</span>
-                  <span className="template-main">
-                    <strong>{template.name}</strong>
-                    <small>{template.description}</small>
-                  </span>
-                  <span className="template-type">{template.eyebrow}</span>
-                  <ChevronRight size={19} />
+          {next && (
+            <section className="home-section">
+              <header className="home-section-head">
+                <h2>Routines</h2>
+                <button className="text-button" onClick={() => startWorkout(null)}>
+                  <Plus size={15} /> Empty workout
                 </button>
-              ))}
-            </div>
-          </section>
+              </header>
+              {rest.length > 0 && (
+                <ul className="home-routines">
+                  {rest.map((entry) => (
+                    <li key={entry.routine.id}>
+                      <button onClick={() => startWorkout(entry.routine)}>
+                        <span className="home-routine-main">
+                          <strong>{entry.routine.name}</strong>
+                          <small>
+                            {entry.days == null ? 'Not done yet' : agoLabel(entry.days)}
+                            {' · '}
+                            {entry.routine.exerciseIds.length}{' '}
+                            {entry.routine.exerciseIds.length === 1 ? 'exercise' : 'exercises'}
+                          </small>
+                        </span>
+                        <span className="home-routine-play" aria-hidden="true"><Play size={13} fill="currentColor" /></span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
         </div>
 
-        <aside className="train-aside">
-          <section className="week-panel">
-            <div className="section-kicker">LAST 7 DAYS</div>
-            <div className="week-metrics">
-              <div>
-                <strong>{weekWorkouts.length}</strong>
-                <span>sessions</span>
-              </div>
-              <div>
-                <strong>{weekSets}</strong>
-                <span>{weekCardio.distanceKm > 0 ? 'sets / splits' : 'working sets'}</span>
-              </div>
-              <div>
-                <strong>{weekCardio.distanceKm > 0
-                  ? formatCardioDistance(weekCardio.distanceKm, distanceUnit)
-                  : compactNumber(weekVolume)}</strong>
-                <span>{weekCardio.distanceKm > 0 ? `${distanceUnit} running` : `${unit} volume`}</span>
-              </div>
-            </div>
-            <div className="week-bars" aria-label={weekWorkouts.length + ' workouts this week'}>
-              {Array.from({ length: 7 }, (_, index) => {
-                const date = new Date()
-                date.setDate(date.getDate() - (6 - index))
-                const trained = weekWorkouts.some(
-                  (workout) => new Date(workout.startedAt).toDateString() === date.toDateString(),
-                )
-                return (
-                  <div key={index} className={trained ? 'trained' : ''}>
-                    <i />
-                    <span>{formatDate(date, { weekday: 'narrow' })}</span>
-                  </div>
-                )
-              })}
-            </div>
-          </section>
+        {hasHistory && (
+          <div className="home-side">
+            <section className="home-section">
+              <header className="home-section-head">
+                <h2>Muscles</h2>
+              </header>
+              <table className="home-muscles">
+                <thead>
+                  <tr>
+                    <th scope="col"><span className="sr-only">Muscle</span></th>
+                    <th scope="col">Last worked</th>
+                    <th scope="col">Sets, 7 days</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {muscles.map((entry) => (
+                    <tr key={entry.muscle} className={entry.stale ? 'is-stale' : ''}>
+                      <th scope="row">{entry.muscle}</th>
+                      <td>{agoLabel(entry.days)}</td>
+                      <td>{entry.weekSets}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
 
-          <section className="recent-panel">
-            <div className="section-heading section-heading--small">
-              <div>
-                <h2>Last workout</h2>
-              </div>
-            </div>
-            {latestWorkout ? (
-              <button className="recent-workout" onClick={() => openWorkout(latestWorkout)}>
-                <div className="date-tile">
-                  <span>{formatDate(latestWorkout.startedAt, { month: 'short' })}</span>
-                  <strong>{formatDate(latestWorkout.startedAt, { day: '2-digit' })}</strong>
-                </div>
-                <div>
-                  <strong>{latestWorkout.name}</strong>
-                  <span>{latestCardio?.distanceKm > 0
-                    ? `${formatCardioDistance(latestCardio.distanceKm, distanceUnit)} ${distanceUnit} · ${formatCardioPace(latestCardio.paceSecondsPerKm, distanceUnit)}`
-                    : `${latestWorkout.exercises.length} exercises · ${Math.round(latestWorkout.durationSeconds / 60)} min`}</span>
-                </div>
-                <ChevronRight size={18} />
-              </button>
-            ) : (
-              <p className="muted-copy">Your first completed workout will appear here.</p>
+            <section className="home-section">
+              <header className="home-section-head">
+                <h2>Last 7 days</h2>
+              </header>
+              <ol className="home-days" aria-label={week.sessions + ' sessions in the last 7 days'}>
+                {week.days.map((day) => (
+                  <li key={day.date.toISOString()} className={day.trained ? 'is-trained' : ''}>
+                    <i />
+                    <span>{formatDate(day.date, { weekday: 'narrow' })}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="home-meta">
+                {week.sessions} {week.sessions === 1 ? 'session' : 'sessions'} · {week.sets} working sets
+                {week.usual != null && ' · usually ' + week.usual + ' a week'}
+              </p>
+            </section>
+
+            {records.length > 0 && (
+              <section className="home-section">
+                <header className="home-section-head">
+                  <h2>New records</h2>
+                </header>
+                <ul className="home-records">
+                  {records.map((record) => (
+                    <li key={record.exerciseId}>
+                      <span>{exerciseName(record.exerciseId)}</span>
+                      <strong>{formatLoad(record.weight)} {unit} × {record.reps}</strong>
+                      <small>{formatDate(record.at, { day: 'numeric', month: 'short' })}</small>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
-          </section>
-        </aside>
+          </div>
+        )}
       </div>
     </div>
   )

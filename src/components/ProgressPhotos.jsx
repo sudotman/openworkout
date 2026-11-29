@@ -261,9 +261,7 @@ export function ProgressPhotos({ photos = [], onAdd, onDelete }) {
     <section className="photo-module" aria-labelledby="photo-title">
       <header className="photo-header">
         <div>
-          <span className="photo-kicker">ON THIS DEVICE</span>
           <h2 id="photo-title">Progress photos</h2>
-          <p>Same pose and lighting make changes easier to see.</p>
         </div>
         <button
           className={adding ? 'photo-icon-button' : 'photo-button photo-button--dark'}
@@ -408,7 +406,6 @@ export function ProgressPhotos({ photos = [], onAdd, onDelete }) {
               >
                 <div className="photo-compare-head">
                   <div>
-                    <span className="photo-kicker">SIDE BY SIDE</span>
                     <strong>{selectedPhotos.length === 2 ? 'Compare progress' : 'Select two photos below'}</strong>
                   </div>
                   <span>{selectedPhotos.length} / 2 selected</span>
@@ -524,8 +521,8 @@ export function ProgressPhotos({ photos = [], onAdd, onDelete }) {
           animate={{ opacity: 1, y: 0 }}
         >
           <span><ImagePlus size={23} /></span>
-          <strong>Start a private photo timeline</strong>
-          <p>Use the same angle every few weeks. Photos stay with your local workout data.</p>
+          <strong>No photos yet</strong>
+          <p>Same angle and lighting every few weeks makes change easier to see.</p>
           <button className="photo-button photo-button--dark" type="button" onClick={openAdd}>
             <Plus size={16} /> Add first photo
           </button>
@@ -537,8 +534,8 @@ export function ProgressPhotos({ photos = [], onAdd, onDelete }) {
       <footer className="photo-storage-note">
         <HardDrive size={16} />
         <p>
-          <strong>Stored on this device: about {formatBytes(storageBytes)}.</strong>
-          Photos are included in the JSON backup. Export one before clearing site data or changing phones.
+          <strong>About {formatBytes(storageBytes)} on this device.</strong>
+          Photos are included in the backup. Export one before clearing site data or changing phones.
           {photos.length > PHOTO_LIMIT ? ' Showing the ' + PHOTO_LIMIT + ' most recent photos.' : ''}
         </p>
       </footer>

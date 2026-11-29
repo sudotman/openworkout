@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Gauge, HeartPulse, Plus, Route, TimerReset, Trash2, TrendingUp } from 'lucide-react'
+import { Check, Plus, Trash2 } from 'lucide-react'
 import {
   cardioSetDistanceKm,
   cardioSetPaceSecondsPerKm,
@@ -57,7 +57,7 @@ function DurationInput({ value, onChange }) {
 
   return (
     <label className="cardio-field">
-      <span>DURATION</span>
+      <span>Duration</span>
       <span className="cardio-input-wrap">
         <input
           inputMode="numeric"
@@ -98,13 +98,13 @@ export function CardioTracker({
         const priorSet = previousCompleted[index]
         const previousLabel = priorSet
           ? `${formatCardioDistance(cardioSetDistanceKm(priorSet), normalizedUnit)} ${normalizedUnit} · ${formatCardioPace(cardioSetPaceSecondsPerKm(priorSet), normalizedUnit)}`
-          : 'No previous split'
+          : 'Nothing logged yet'
 
         return (
           <section className={`cardio-segment ${set.completed ? 'is-complete' : ''}`} key={set.id} data-set-id={set.id}>
             <header>
               <div>
-                <span>{item.sets.length > 1 ? `SPLIT ${String(index + 1).padStart(2, '0')}` : 'RUN METRICS'}</span>
+                <span>{item.sets.length > 1 ? `Split ${index + 1}` : 'Last time'}</span>
                 <small>{previousLabel}</small>
               </div>
               {item.sets.length > 1 && !set.completed && (
@@ -116,7 +116,7 @@ export function CardioTracker({
 
             <div className="cardio-fields">
               <MetricInput
-                label="DISTANCE"
+                label="Distance"
                 suffix={normalizedUnit}
                 step="0.01"
                 value={set.distanceKm === '' || set.distanceKm == null
@@ -134,7 +134,7 @@ export function CardioTracker({
                 onChange={(value) => updateSet(item.id, set.id, 'duration', value)}
               />
               <MetricInput
-                label={exercise?.equipment === 'Machine' ? 'TREADMILL SPEED' : 'AVG SPEED'}
+                label={exercise?.equipment === 'Machine' ? 'Treadmill speed' : 'Avg speed'}
                 suffix={`${normalizedUnit}/h`}
                 step="0.1"
                 value={set.speed === '' || set.speed == null
@@ -148,7 +148,7 @@ export function CardioTracker({
                 )}
               />
               <MetricInput
-                label="AVG INCLINE"
+                label="Avg incline"
                 suffix="%"
                 step="0.5"
                 max="30"
@@ -156,7 +156,7 @@ export function CardioTracker({
                 onChange={(value) => updateSet(item.id, set.id, 'incline', value)}
               />
               <MetricInput
-                label="AVG HEART RATE"
+                label="Avg heart rate"
                 suffix="bpm"
                 step="1"
                 max="240"
@@ -164,14 +164,14 @@ export function CardioTracker({
                 onChange={(value) => updateSet(item.id, set.id, 'heartRate', value)}
               />
               <MetricInput
-                label="CALORIES"
+                label="Calories"
                 suffix="kcal"
                 step="1"
                 value={set.calories}
                 onChange={(value) => updateSet(item.id, set.id, 'calories', value)}
               />
               <MetricInput
-                label="EFFORT"
+                label="Effort"
                 suffix="RPE"
                 min="1"
                 max="10"
@@ -182,9 +182,9 @@ export function CardioTracker({
             </div>
 
             <div className="cardio-derived" aria-live="polite">
-              <div><Route size={15} /><span>DISTANCE</span><strong>{distanceKm ? `${formatCardioDistance(distanceKm, normalizedUnit)} ${normalizedUnit}` : '—'}</strong></div>
-              <div><TimerReset size={15} /><span>PACE</span><strong>{formatCardioPace(pace, normalizedUnit)}</strong></div>
-              <div><Gauge size={15} /><span>AVG SPEED</span><strong>{formatCardioSpeed(speed, normalizedUnit)}</strong></div>
+              <div><span>Distance</span><strong>{distanceKm ? `${formatCardioDistance(distanceKm, normalizedUnit)} ${normalizedUnit}` : '—'}</strong></div>
+              <div><span>Pace</span><strong>{formatCardioPace(pace, normalizedUnit)}</strong></div>
+              <div><span>Avg speed</span><strong>{formatCardioSpeed(speed, normalizedUnit)}</strong></div>
             </div>
 
             <button
@@ -208,11 +208,9 @@ export function CardioTracker({
       </button>
 
       <div className="cardio-guidance">
-        <TrendingUp size={16} />
         <p>{exercise?.equipment === 'Machine'
           ? 'Enter distance + time for pace, or treadmill speed + time to calculate distance.'
           : 'Enter distance + time to calculate pace and average speed.'}</p>
-        <HeartPulse size={16} />
       </div>
     </div>
   )

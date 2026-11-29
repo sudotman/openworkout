@@ -7,6 +7,7 @@ import {
   getCardioSummary,
   isCardioExercise,
 } from './cardio.js'
+import { MARK_PATH, WORDMARK_PATH, WORDMARK_VIEWBOX, WORDMARK_XHEIGHT } from './logo-paths.js'
 
 const CARD_WIDTH = 1080
 const CARD_HEIGHT = 1920
@@ -66,21 +67,21 @@ function wrapText(context, text, maxWidth, maxLines = 2) {
 
 function formatDate(dateValue) {
   const date = new Date(dateValue)
-  if (Number.isNaN(date.getTime())) return 'TODAY'
+  if (Number.isNaN(date.getTime())) return 'Today'
   return new Intl.DateTimeFormat('en', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
-  }).format(date).toUpperCase()
+  }).format(date)
 }
 
 function formatDuration(seconds) {
   const totalMinutes = Math.max(1, Math.round(Number(seconds || 0) / 60))
   const hours = Math.floor(totalMinutes / 60)
   const minutes = totalMinutes % 60
-  if (!hours) return `${totalMinutes} MIN`
-  if (!minutes) return `${hours} HR`
-  return `${hours}H ${String(minutes).padStart(2, '0')}M`
+  if (!hours) return `${totalMinutes} min`
+  if (!minutes) return `${hours} h`
+  return `${hours} h ${minutes} min`
 }
 
 function formatVolume(value) {
@@ -150,7 +151,7 @@ function buildCardData(workout, unit, distanceUnit, exerciseMap) {
   const mode = hasCardio && hasStrength ? 'hybrid' : hasCardio ? 'cardio' : 'strength'
 
   return {
-    title: String(workout?.name || 'Workout').trim().toUpperCase(),
+    title: String(workout?.name || 'Workout').trim(),
     date: formatDate(workout?.completedAt || workout?.startedAt),
     duration: formatDuration(workout?.durationSeconds),
     volume,
@@ -165,16 +166,33 @@ function buildCardData(workout, unit, distanceUnit, exerciseMap) {
   }
 }
 
-function drawHeader(context, data) {
+// The lockup in the app's proportions: the mark spans twice the x-height,
+// centred on it, and sits half an x-height from the word.
+function drawLogo(context, x, baseline, xHeight) {
+  const scale = xHeight / WORDMARK_XHEIGHT
+  const markSize = xHeight * 2
+  context.save()
+  context.translate(x, baseline - xHeight / 2 - markSize / 2)
+  context.scale(markSize / 24, markSize / 24)
+  context.fillStyle = ACCENT
+  context.fill(new Path2D(MARK_PATH))
+  context.restore()
+
+  context.save()
+  context.translate(x + markSize + xHeight / 2 - WORDMARK_VIEWBOX[0] * scale, baseline)
+  context.scale(scale, scale)
   context.fillStyle = INK
-  context.font = `760 30px ${SANS}`
-  context.fillText('OPENWORKOUT', 80, 112)
+  context.fill(new Path2D(WORDMARK_PATH))
+  context.restore()
+}
+
+function drawHeader(context, data) {
+  drawLogo(context, 80, 112, 22)
 
   context.fillStyle = MUTED
-  context.font = `500 20px ${MONO}`
+  context.font = `500 24px ${SANS}`
   context.textAlign = 'right'
-  context.fillText(data.date, 1000, 104)
-  context.fillText(data.mode.toUpperCase(), 1000, 132)
+  context.fillText(data.date, 1000, 112)
   context.textAlign = 'left'
   drawRule(context, 80, 164, 1000)
 }
@@ -189,7 +207,7 @@ function drawTitle(context, title) {
 
 function drawMetric(context, { label, value, unit }, x, y, width, size = 150) {
   context.fillStyle = MUTED
-  context.font = `500 20px ${MONO}`
+  context.font = `500 24px ${SANS}`
   context.fillText(label, x, y)
 
   const valueSize = fitFontSize(context, value, width - 88, size, 70, 760)
@@ -206,9 +224,9 @@ function drawHero(context, data, top) {
   const hasVolume = data.volume > 0
   if (data.mode === 'hybrid') {
     drawMetric(context, {
-      label: 'RUN DISTANCE',
+      label: 'Run distance',
       value: formatCardioDistance(data.cardio.distanceKm, data.distanceUnit),
-      unit: data.distanceUnit.toUpperCase(),
+      unit: data.distanceUnit,
     }, 80, top, 420, 112)
 
     context.strokeStyle = INK
@@ -219,21 +237,21 @@ function drawHero(context, data, top) {
     context.stroke()
 
     drawMetric(context, {
-      label: hasVolume ? 'LIFT VOLUME' : 'LIFT WORK',
+      label: hasVolume ? 'Lift volume' : 'Lifting',
       value: hasVolume ? formatVolume(data.volume) : String(data.strengthSets),
-      unit: hasVolume ? data.unit.toUpperCase() : data.strengthSets === 1 ? 'SET' : 'SETS',
+      unit: hasVolume ? data.unit : data.strengthSets === 1 ? 'set' : 'sets',
     }, 580, top, 420, 112)
   } else if (data.mode === 'cardio') {
     drawMetric(context, {
-      label: 'DISTANCE',
+      label: 'Distance',
       value: formatCardioDistance(data.cardio.distanceKm, data.distanceUnit),
-      unit: data.distanceUnit.toUpperCase(),
+      unit: data.distanceUnit,
     }, 80, top, 920)
   } else {
     drawMetric(context, {
-      label: hasVolume ? 'TOTAL VOLUME' : 'COMPLETED WORK',
+      label: hasVolume ? 'Volume' : 'Working sets',
       value: hasVolume ? formatVolume(data.volume) : String(data.strengthSets),
-      unit: hasVolume ? data.unit.toUpperCase() : data.strengthSets === 1 ? 'SET' : 'SETS',
+      unit: hasVolume ? data.unit : '',
     }, 80, top, 920)
   }
   return top + 184
@@ -253,8 +271,8 @@ function strengthPlotValues(data) {
 function drawBarChart(context, entries, x, y, width, height, usesVolume) {
   if (!entries.length) {
     context.fillStyle = MUTED
-    context.font = `500 20px ${MONO}`
-    context.fillText('NO LIFTING DATA LOGGED', x, y + height / 2)
+    context.font = `500 22px ${SANS}`
+    context.fillText('No lifting logged', x, y + height / 2)
     return
   }
 
@@ -278,8 +296,8 @@ function drawBarChart(context, entries, x, y, width, height, usesVolume) {
     context.fillText(usesVolume ? formatVolume(entry.value) : String(entry.value), barX + barWidth / 2, barY - 12)
 
     context.fillStyle = MUTED
-    context.font = `500 17px ${MONO}`
-    const shortLabel = truncateText(context, entry.label.toUpperCase(), slot - 16)
+    context.font = `500 19px ${SANS}`
+    const shortLabel = truncateText(context, entry.label, slot - 16)
     context.fillText(shortLabel, x + index * slot + slot / 2, baseline + 30)
   })
   context.textAlign = 'left'
@@ -295,8 +313,8 @@ function cardioPaces(data) {
 function drawPaceChart(context, paces, x, y, width, height) {
   if (!paces.length) {
     context.fillStyle = MUTED
-    context.font = `500 20px ${MONO}`
-    context.fillText('PACE DATA NOT LOGGED', x, y + height / 2)
+    context.font = `500 22px ${SANS}`
+    context.fillText('No pace logged', x, y + height / 2)
     return
   }
 
@@ -347,7 +365,7 @@ function drawPaceChart(context, paces, x, y, width, height) {
       context.fillStyle = MUTED
       context.font = `500 16px ${MONO}`
       context.textAlign = 'center'
-      context.fillText(`S${index + 1}`, point.x, bottom + 32)
+      context.fillText(String(index + 1), point.x, bottom + 32)
     }
   })
   context.textAlign = 'left'
@@ -355,7 +373,7 @@ function drawPaceChart(context, paces, x, y, width, height) {
 
 function drawChartHeader(context, label, value, y) {
   context.fillStyle = MUTED
-  context.font = `500 18px ${MONO}`
+  context.font = `500 21px ${SANS}`
   context.fillText(label, 80, y)
   context.fillStyle = ACCENT
   context.textAlign = 'right'
@@ -366,22 +384,22 @@ function drawChartHeader(context, label, value, y) {
 function drawPerformancePlot(context, data, top) {
   drawRule(context, 80, top, 1000)
   if (data.mode === 'hybrid') {
-    drawChartHeader(context, 'RUN · PACE BY SPLIT', `MIN / ${data.distanceUnit.toUpperCase()}`, top + 38)
+    drawChartHeader(context, 'Run pace by split', `min/${data.distanceUnit}`, top + 38)
     drawPaceChart(context, cardioPaces(data), 80, top + 56, 920, 155)
     drawRule(context, 80, top + 226, 1000, RULE, 1.5)
     const strength = strengthPlotValues(data)
-    drawChartHeader(context, 'LIFT · VOLUME BY MOVEMENT', strength.usesVolume ? data.unit.toUpperCase() : 'SETS', top + 262)
+    drawChartHeader(context, strength.usesVolume ? 'Volume by exercise' : 'Sets by exercise', strength.usesVolume ? data.unit : '', top + 262)
     drawBarChart(context, strength.entries, 80, top + 276, 920, 158, strength.usesVolume)
     drawRule(context, 80, top + 456, 1000)
     return top + 456
   }
 
   if (data.mode === 'cardio') {
-    drawChartHeader(context, 'PACE BY SPLIT', `MIN / ${data.distanceUnit.toUpperCase()}`, top + 38)
+    drawChartHeader(context, 'Pace by split', `min/${data.distanceUnit}`, top + 38)
     drawPaceChart(context, cardioPaces(data), 80, top + 64, 920, 292)
   } else {
     const strength = strengthPlotValues(data)
-    drawChartHeader(context, strength.usesVolume ? 'VOLUME BY MOVEMENT' : 'SETS BY MOVEMENT', strength.usesVolume ? data.unit.toUpperCase() : 'SETS', top + 38)
+    drawChartHeader(context, strength.usesVolume ? 'Volume by exercise' : 'Sets by exercise', strength.usesVolume ? data.unit : '', top + 38)
     drawBarChart(context, strength.entries, 80, top + 60, 920, 300, strength.usesVolume)
   }
   drawRule(context, 80, top + 382, 1000)
@@ -391,20 +409,20 @@ function drawPerformancePlot(context, data, top) {
 function drawFacts(context, data, top) {
   const facts = data.mode === 'hybrid'
     ? [
-        ['DURATION', data.duration],
-        ['RUN PACE', formatCardioPace(data.cardio.paceSecondsPerKm, data.distanceUnit)],
-        ['LIFT SETS', String(data.strengthSets)],
+        ['Duration', data.duration],
+        ['Run pace', formatCardioPace(data.cardio.paceSecondsPerKm, data.distanceUnit)],
+        ['Lifting sets', String(data.strengthSets)],
       ]
     : data.mode === 'cardio'
       ? [
-          ['RUN TIME', formatCardioTime(data.cardio.totalDurationSeconds)],
-          ['AVG PACE', formatCardioPace(data.cardio.paceSecondsPerKm, data.distanceUnit)],
-          ['AVG SPEED', formatCardioSpeed(data.cardio.averageSpeedKph, data.distanceUnit)],
+          ['Time', formatCardioTime(data.cardio.totalDurationSeconds)],
+          ['Average pace', formatCardioPace(data.cardio.paceSecondsPerKm, data.distanceUnit)],
+          ['Average speed', formatCardioSpeed(data.cardio.averageSpeedKph, data.distanceUnit)],
         ]
       : [
-          ['DURATION', data.duration],
-          ['WORK SETS', String(data.strengthSets)],
-          ['MOVEMENTS', String(data.strengthExercises.length)],
+          ['Duration', data.duration],
+          ['Working sets', String(data.strengthSets)],
+          ['Exercises', String(data.strengthExercises.length)],
         ]
 
   const cellWidth = 920 / 3
@@ -419,7 +437,7 @@ function drawFacts(context, data, top) {
       context.stroke()
     }
     context.fillStyle = MUTED
-    context.font = `500 17px ${MONO}`
+    context.font = `500 21px ${SANS}`
     context.fillText(label, x + (index ? 22 : 0), top + 27)
     context.fillStyle = INK
     context.font = `700 35px ${SANS}`
@@ -433,8 +451,8 @@ function workRows(data) {
   return data.exercises.map((exercise) => ({
     name: exercise.name,
     value: exercise.cardio
-      ? `${exercise.setCount} ${exercise.setCount === 1 ? 'SPLIT' : 'SPLITS'}`
-      : `${exercise.setCount} ${exercise.setCount === 1 ? 'SET' : 'SETS'}`,
+      ? `${exercise.setCount} ${exercise.setCount === 1 ? 'split' : 'splits'}`
+      : `${exercise.setCount} ${exercise.setCount === 1 ? 'set' : 'sets'}`,
   }))
 }
 
@@ -449,44 +467,27 @@ function drawWorkRegister(context, data, top) {
   const hiddenCount = Math.max(0, rows.length - visibleRows.length)
 
   context.fillStyle = MUTED
-  context.font = `500 18px ${MONO}`
-  context.fillText('WORK PERFORMED', 80, top + 24)
-  context.textAlign = 'right'
-  context.fillStyle = hiddenCount > 0 ? ACCENT : MUTED
-  context.fillText(hiddenCount > 0 ? `+${hiddenCount} MORE MOVEMENTS` : 'COMPLETED', 1000, top + 24)
-  context.textAlign = 'left'
+  context.font = `500 21px ${SANS}`
+  context.fillText('Exercises', 80, top + 24)
+  if (hiddenCount > 0) {
+    context.textAlign = 'right'
+    context.fillText(`+${hiddenCount} more`, 1000, top + 24)
+    context.textAlign = 'left'
+  }
 
   visibleRows.forEach((row, index) => {
     const y = top + 72 + index * REGISTER_ROW_HEIGHT
-    context.fillStyle = ACCENT
-    context.font = `500 18px ${MONO}`
-    context.fillText(String(index + 1).padStart(2, '0'), 80, y)
-
     context.fillStyle = INK
-    context.font = `650 27px ${SANS}`
-    context.fillText(truncateText(context, row.name.toUpperCase(), 660), 145, y + 2)
+    context.font = `600 28px ${SANS}`
+    context.fillText(truncateText(context, row.name, 720), 80, y + 2)
 
     context.fillStyle = MUTED
-    context.font = `500 18px ${MONO}`
+    context.font = `500 21px ${SANS}`
     context.textAlign = 'right'
     context.fillText(row.value, 1000, y)
     context.textAlign = 'left'
-    drawRule(context, 145, y + 27, 1000, RULE, 1)
+    drawRule(context, 80, y + 27, 1000, RULE, 1)
   })
-}
-
-function drawFooter(context, data) {
-  context.fillStyle = ACCENT
-  context.beginPath()
-  context.arc(86, 1842, 8, 0, Math.PI * 2)
-  context.fill()
-
-  context.fillStyle = MUTED
-  context.font = `500 17px ${MONO}`
-  context.fillText(`SESSION ${data.date} · LOCAL RECORD`, 115, 1848)
-  context.textAlign = 'right'
-  context.fillText('OPENWORKOUT', 1000, 1848)
-  context.textAlign = 'left'
 }
 
 export async function createWorkoutShareImage(workout, unit, distanceUnit, exerciseMap) {
@@ -510,7 +511,6 @@ export async function createWorkoutShareImage(workout, unit, distanceUnit, exerc
   const plotBottom = drawPerformancePlot(context, data, heroBottom + 25)
   const factsBottom = drawFacts(context, data, plotBottom + 22)
   drawWorkRegister(context, data, factsBottom + 24)
-  drawFooter(context, data)
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {

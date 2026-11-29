@@ -18,33 +18,14 @@
   border-bottom: 1px solid color-mix(in srgb, var(--sidebar-text) 11%, transparent);
 }
 
-.muscle-map-head > div {
-  display: grid;
-  gap: 5px;
-}
-
-.muscle-map-head span,
-.muscle-map-head > p,
-.muscle-map-key span,
-.muscle-map-figure figcaption,
-.muscle-map-note {
-  font: 500 var(--text-label)/1.2 var(--mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.muscle-map-head span {
-  color: var(--accent);
+.muscle-map-key span {
+  font: 500 var(--text-xs)/1.2 var(--sans);
 }
 
 .muscle-map-head h3 {
   font-size: 18px;
   line-height: 1;
   letter-spacing: -0.035em;
-}
-
-.muscle-map-head > p {
-  color: color-mix(in srgb, var(--sidebar-text) 42%, transparent);
 }
 
 .muscle-map-body {
@@ -92,10 +73,6 @@
   filter: drop-shadow(0 0 5px var(--accent-ring));
 }
 
-.muscle-map-figure figcaption {
-  color: color-mix(in srgb, var(--sidebar-text) 42%, transparent);
-}
-
 .muscle-map-key {
   display: grid;
   padding: 0 16px 14px;
@@ -135,15 +112,6 @@
 
 .muscle-map-swatch--secondary {
   background: var(--muscle-secondary);
-}
-
-.muscle-map-note {
-  padding: 11px 16px 13px;
-  color: color-mix(in srgb, var(--sidebar-text) 32%, transparent);
-  border-top: 1px solid color-mix(in srgb, var(--sidebar-text) 10%, transparent);
-  letter-spacing: 0;
-  line-height: 1.45;
-  text-transform: none;
 }
 
 @media (min-width: 560px) {

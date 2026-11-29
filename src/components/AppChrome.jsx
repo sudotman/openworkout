@@ -5,9 +5,9 @@ import {
   Dumbbell,
   History,
   Settings,
-  ShieldCheck,
   Utensils,
 } from 'lucide-react'
+import { LogoMark, Wordmark } from './Logo.jsx'
 
 export const NAV_ITEMS = [
   { id: 'train', label: 'Train', icon: Dumbbell },
@@ -18,14 +18,11 @@ export const NAV_ITEMS = [
   { id: 'progress', label: 'Progress', icon: BarChart3 },
 ]
 
-export function Brand({ compact = false }) {
+export function Brand() {
   return (
-    <div className={'brand ' + (compact ? 'brand--compact' : '')}>
-      <span className="brand-mark"><span /></span>
-      <span className="brand-copy">
-        <strong>OPEN</strong>
-        <b>WORKOUT</b>
-      </span>
+    <div className="brand">
+      <LogoMark size={19} />
+      <Wordmark height={15} />
     </div>
   )
 }
@@ -52,18 +49,10 @@ export function Sidebar({ view, navigate, activeWorkout, openSettings }) {
         })}
       </nav>
       <div className="sidebar-bottom">
-        <div className="privacy-note">
-          <ShieldCheck size={17} />
-          <div>
-            <strong>Saved on this device</strong>
-            <span>No account, no sync</span>
-          </div>
-        </div>
         <button className="side-nav-item" onClick={openSettings}>
           <Settings size={19} strokeWidth={1.8} />
-          <span>Settings & data</span>
+          <span>Settings</span>
         </button>
-        <div className="sidebar-signature">SATYAM.LOL</div>
       </div>
     </aside>
   )
@@ -72,7 +61,7 @@ export function Sidebar({ view, navigate, activeWorkout, openSettings }) {
 export function MobileTopBar({ openSettings, openSession, activeWorkout }) {
   return (
     <header className="mobile-topbar">
-      <Brand compact />
+      <Brand />
       <div className="mobile-topbar-actions">
         {activeWorkout && (
           // Back to the session from any tab, the way a call banner works.
@@ -110,14 +99,10 @@ export function MobileNav({ view, navigate, activeWorkout }) {
   )
 }
 
-export function ViewHeader({ eyebrow, title, subtitle, action }) {
+export function ViewHeader({ title, action }) {
   return (
     <header className="view-header">
-      <div>
-        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
-        <h1>{title}</h1>
-        {subtitle && <p>{subtitle}</p>}
-      </div>
+      <h1>{title}</h1>
       {action}
     </header>
   )

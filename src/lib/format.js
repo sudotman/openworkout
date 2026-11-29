@@ -28,13 +28,6 @@ export function compactNumber(value) {
   }).format(value || 0)
 }
 
-export function getGreeting() {
-  const hour = new Date().getHours()
-  if (hour < 12) return 'Good morning'
-  if (hour < 18) return 'Good afternoon'
-  return 'Good evening'
-}
-
 /**
  * Last time's set, written in the same terms as the input beside it. When an
  * exercise has a base weight, the row is about what you add, so the reference

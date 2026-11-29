@@ -358,16 +358,16 @@ export function LiveWorkout({
                     )}
 
                     <div className="set-grid set-grid--header" aria-hidden="true">
-                      <span>SET</span>
-                      <span>PREV</span>
+                      <span>Set</span>
+                      <span>Last</span>
                       <span>
                         {trackingType === 'duration'
-                          ? 'SECS'
+                          ? 'sec'
                           : baseWeight
-                            ? '+' + unit.toUpperCase()
-                            : unit.toUpperCase()}
+                            ? '+' + unit
+                            : unit}
                       </span>
-                      <span>{trackingType === 'distance' ? 'METRES' : trackingType === 'duration' ? '' : 'REPS'}</span>
+                      <span>{trackingType === 'distance' ? 'm' : trackingType === 'duration' ? '' : 'reps'}</span>
                       <span>RPE</span>
                       <span />
                     </div>
@@ -434,7 +434,6 @@ export function LiveWorkout({
           <div className="empty-workout">
             <span className="empty-icon"><Dumbbell size={28} /></span>
             <h2>Add your first exercise</h2>
-            <p>Pick from {exerciseMap.size} exercises, or create your own.</p>
           </div>
         )}
 
@@ -443,7 +442,7 @@ export function LiveWorkout({
         </button>
 
         <label className="session-notes">
-          <span>SESSION NOTES</span>
+          <span>Notes</span>
           <textarea
             rows={2}
             value={workout.notes || ''}
@@ -475,7 +474,7 @@ export function RestTimer({ remaining, total, adjust, skip }) {
         <TimerReset size={17} />
       </div>
       <div className="rest-copy">
-        <span>REST TIMER</span>
+        <span>Rest</span>
         <strong>{formatDuration(remaining)}</strong>
       </div>
       <button onClick={() => adjust(-15)} aria-label="Subtract 15 seconds">
