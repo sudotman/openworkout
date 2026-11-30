@@ -85,6 +85,40 @@ export function rankRoutines(routines, workouts, now = Date.now()) {
     .map(({ index: _index, ...entry }) => entry)
 }
 
+export const folderOf = (routine) => routine.folder?.trim() || 'Unfiled'
+
+/**
+ * The folder you're training from. Folders are how routines are grouped, so a
+ * rotation is just a folder: the one you picked, or else the folder of the
+ * routine you ran most recently. Routines in other folders are one-offs, and
+ * never come up as next.
+ *
+ * @returns {{ folder: string | null, picked: boolean, folders: string[], rotation: object[], others: object[] }}
+ */
+export function splitRotation(routines, workouts, picked = null) {
+  const usable = routines.filter((routine) => routine.exerciseIds?.length)
+  const folders = [...new Set(usable.map(folderOf))]
+  let folder = picked && folders.includes(picked) ? picked : null
+  if (!folder) {
+    // Workouts are newest first; the first one that came from a routine decides.
+    for (const workout of workouts) {
+      const source = usable.find((routine) => routineWorkouts(routine, [workout]).length)
+      if (source) {
+        folder = folderOf(source)
+        break
+      }
+    }
+  }
+  folder ||= folders[0] || null
+  return {
+    folder,
+    picked: Boolean(picked && folder === picked),
+    folders,
+    rotation: usable.filter((routine) => folderOf(routine) === folder),
+    others: usable.filter((routine) => folderOf(routine) !== folder),
+  }
+}
+
 const workingSets = (item) =>
   (item.sets || []).filter((set) => set.completed && set.type !== 'warmup').length
 

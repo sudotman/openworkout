@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agoLabel, daysSince, muscleRecency, rankRoutines, recentRecords, weekSummary } from '../insights.js'
+import { agoLabel, daysSince, muscleRecency, rankRoutines, recentRecords, splitRotation, weekSummary } from '../insights.js'
 
 const NOW = new Date('2026-11-30T10:00:00').getTime()
 const daysAgo = (days, hour = 18) => {
@@ -109,5 +109,32 @@ describe('recentRecords', () => {
     const records = recentRecords(workouts, exerciseMap, NOW)
     expect(records).toHaveLength(1)
     expect(records[0]).toMatchObject({ exerciseId: 'bench', weight: 80, reps: 5 })
+  })
+})
+
+describe('splitRotation', () => {
+  const routines = [
+    { id: 'r-push', name: 'Push', folder: 'PPL', exerciseIds: ['bench'] },
+    { id: 'r-legs', name: 'Legs', folder: 'PPL', exerciseIds: ['squat'] },
+    { id: 'r-hotel', name: 'Hotel gym', folder: 'Travel', exerciseIds: ['curl'] },
+    { id: 'r-loose', name: 'Arms', exerciseIds: ['curl'] },
+  ]
+
+  it('follows the folder of the routine run last', () => {
+    const split = splitRotation(routines, [workout(1, [], { sourceRoutineId: 'r-hotel' }), workout(3, [], { sourceRoutineId: 'r-push' })])
+    expect(split.folder).toBe('Travel')
+    expect(split.picked).toBe(false)
+    expect(split.others.map((routine) => routine.id)).toEqual(['r-push', 'r-legs', 'r-loose'])
+  })
+
+  it('keeps a picked folder, and ignores one that no longer exists', () => {
+    const workouts = [workout(1, [], { sourceRoutineId: 'r-hotel' })]
+    expect(splitRotation(routines, workouts, 'PPL')).toMatchObject({ folder: 'PPL', picked: true })
+    expect(splitRotation(routines, workouts, 'Gone')).toMatchObject({ folder: 'Travel', picked: false })
+  })
+
+  it('falls back to the first folder, and files loose routines as Unfiled', () => {
+    expect(splitRotation(routines, []).folder).toBe('PPL')
+    expect(splitRotation(routines, [], 'Unfiled').rotation.map((routine) => routine.id)).toEqual(['r-loose'])
   })
 })

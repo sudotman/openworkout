@@ -1,6 +1,6 @@
-import { Download, Play, Plus } from 'lucide-react'
+import { ChevronDown, Download, Play, Plus } from 'lucide-react'
 import { formatDate } from '../lib/format.js'
-import { agoLabel, muscleRecency, rankRoutines, recentRecords, weekSummary } from '../lib/insights.js'
+import { agoLabel, folderOf, muscleRecency, rankRoutines, recentRecords, weekSummary } from '../lib/insights.js'
 import { formatLoad } from '../lib/base-weight.js'
 
 const HERO_EXERCISES = 6
@@ -17,9 +17,29 @@ function lastDoneLabel(entry) {
   return entry.days < 2 ? agoLabel(entry.days) : 'Last done ' + agoLabel(entry.days).toLowerCase()
 }
 
-export function TrainView({ workouts, routines, unit, exerciseMap, hasStarterData, clearStarterData, startWorkout, backupReminder, exportBackup, snoozeBackupReminder }) {
-  const ranked = rankRoutines(routines, workouts)
-  const [next, ...rest] = ranked
+function RoutineRow({ entry, detail, onStart }) {
+  return (
+    <li>
+      <button onClick={onStart}>
+        <span className="home-routine-main">
+          <strong>{entry.routine.name}</strong>
+          <small>{detail}</small>
+        </span>
+        <span className="home-routine-play" aria-hidden="true"><Play size={13} fill="currentColor" /></span>
+      </button>
+    </li>
+  )
+}
+
+const exerciseCount = (routine) =>
+  routine.exerciseIds.length + (routine.exerciseIds.length === 1 ? ' exercise' : ' exercises')
+
+export function TrainView({ workouts, rotation, setRotationFolder, unit, exerciseMap, hasStarterData, clearStarterData, startWorkout, backupReminder, exportBackup, snoozeBackupReminder }) {
+  const [next, ...rest] = rankRoutines(rotation.rotation, workouts)
+  // One-offs: most recently used first, so the ones you come back to stay near the top.
+  const others = rankRoutines(rotation.others, workouts).sort(
+    (left, right) => (right.lastAt ? Date.parse(right.lastAt) : -Infinity) - (left.lastAt ? Date.parse(left.lastAt) : -Infinity) || 0,
+  )
   const muscles = muscleRecency(workouts, exerciseMap)
   const week = weekSummary(workouts)
   const records = recentRecords(workouts, exerciseMap).slice(0, 4)
@@ -82,7 +102,24 @@ export function TrainView({ workouts, routines, unit, exerciseMap, hasStarterDat
           {next && (
             <section className="home-section">
               <header className="home-section-head">
-                <h2>Routines</h2>
+                {rotation.folders.length > 1 ? (
+                  <label className="home-rotation">
+                    <h2>{rotation.folder}</h2>
+                    <ChevronDown size={17} aria-hidden="true" />
+                    <select
+                      aria-label="Rotation"
+                      value={rotation.picked ? rotation.folder : ''}
+                      onChange={(event) => setRotationFolder(event.target.value || null)}
+                    >
+                      <option value="">Folder I last trained from</option>
+                      {rotation.folders.map((folder) => (
+                        <option key={folder} value={folder}>{folder}</option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  <h2>{rotation.folder}</h2>
+                )}
                 <button className="text-button" onClick={() => startWorkout(null)}>
                   <Plus size={15} /> Empty workout
                 </button>
@@ -90,23 +127,33 @@ export function TrainView({ workouts, routines, unit, exerciseMap, hasStarterDat
               {rest.length > 0 && (
                 <ul className="home-routines">
                   {rest.map((entry) => (
-                    <li key={entry.routine.id}>
-                      <button onClick={() => startWorkout(entry.routine)}>
-                        <span className="home-routine-main">
-                          <strong>{entry.routine.name}</strong>
-                          <small>
-                            {entry.days == null ? 'Not done yet' : agoLabel(entry.days)}
-                            {' · '}
-                            {entry.routine.exerciseIds.length}{' '}
-                            {entry.routine.exerciseIds.length === 1 ? 'exercise' : 'exercises'}
-                          </small>
-                        </span>
-                        <span className="home-routine-play" aria-hidden="true"><Play size={13} fill="currentColor" /></span>
-                      </button>
-                    </li>
+                    <RoutineRow
+                      key={entry.routine.id}
+                      entry={entry}
+                      detail={(entry.days == null ? 'Not done yet' : agoLabel(entry.days)) + ' · ' + exerciseCount(entry.routine)}
+                      onStart={() => startWorkout(entry.routine)}
+                    />
                   ))}
                 </ul>
               )}
+            </section>
+          )}
+
+          {others.length > 0 && (
+            <section className="home-section">
+              <header className="home-section-head">
+                <h2>Other routines</h2>
+              </header>
+              <ul className="home-routines">
+                {others.map((entry) => (
+                  <RoutineRow
+                    key={entry.routine.id}
+                    entry={entry}
+                    detail={folderOf(entry.routine) + ' · ' + (entry.days == null ? 'Not done yet' : agoLabel(entry.days))}
+                    onStart={() => startWorkout(entry.routine)}
+                  />
+                ))}
+              </ul>
             </section>
           )}
         </div>

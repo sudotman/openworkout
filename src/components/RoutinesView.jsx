@@ -183,6 +183,8 @@ function RoutinesView({
   onUpdate = () => {},
   onDuplicate = () => {},
   onDelete = () => {},
+  rotationFolder = null,
+  setRotationFolder = () => {},
 }) {
   const [editor, setEditor] = useState(null)
   const [exerciseQuery, setExerciseQuery] = useState('')
@@ -746,7 +748,16 @@ function RoutinesView({
                 >
                   <header className="routine-folder-heading">
                     <span>{group.folder}</span>
-                    <small>{plural(group.items.length, 'routine')}</small>
+                    {group.folder === rotationFolder ? (
+                      <small className="routine-folder-rotation">In rotation · {plural(group.items.length, 'routine')}</small>
+                    ) : (
+                      <span className="routine-folder-meta">
+                        <small>{plural(group.items.length, 'routine')}</small>
+                        <button type="button" className="routine-folder-use" onClick={() => setRotationFolder(group.folder)}>
+                          Make rotation
+                        </button>
+                      </span>
+                    )}
                   </header>
 
                   <div className="routine-list">

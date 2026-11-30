@@ -76,6 +76,7 @@ import { LibraryView } from './views/LibraryView.jsx'
 import { LiveWorkout, RestTimer } from './views/LiveWorkout.jsx'
 import { ProgressView } from './views/ProgressView.jsx'
 import { TrainView } from './views/TrainView.jsx'
+import { splitRotation } from './lib/insights.js'
 
 function App() {
   const [appState, setAppState] = useState(() => normalizeState(loadAppState(createInitialState())))
@@ -101,6 +102,12 @@ function App() {
     () => new Map(allExercises.map((exercise) => [exercise.id, exercise])),
     [allExercises],
   )
+  const rotation = useMemo(
+    () => splitRotation(appState.routines, appState.workouts, appState.settings.rotationFolder),
+    [appState.routines, appState.workouts, appState.settings.rotationFolder],
+  )
+  const setRotationFolder = (folder) =>
+    setAppState((state) => ({ ...state, settings: { ...state.settings, rotationFolder: folder || null } }))
   const elapsedSeconds = calculateElapsed(activeWorkout, now)
   const restTimer = appState.restTimer
   const restRemaining = restTimer ? Math.max(0, Math.ceil((restTimer.endsAt - now) / 1000)) : null
@@ -1203,7 +1210,8 @@ function App() {
                 ) : (
                   <TrainView
                     workouts={appState.workouts}
-                    routines={appState.routines}
+                    rotation={rotation}
+                    setRotationFolder={setRotationFolder}
                     unit={appState.settings.unit}
                     exerciseMap={exerciseMap}
                     hasStarterData={appState.hasStarterData}
@@ -1229,6 +1237,9 @@ function App() {
                   routines={appState.routines}
                   allExercises={allExercises}
                   onStart={startWorkout}
+                  rotationFolder={rotation.folder}
+                  rotationPicked={rotation.picked}
+                  setRotationFolder={setRotationFolder}
                   onCreate={createRoutine}
                   onUpdate={updateRoutine}
                   onDuplicate={duplicateRoutine}

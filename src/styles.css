@@ -904,6 +904,40 @@ p {
   font-weight: 650;
 }
 
+.home-rotation {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.home-rotation h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-rotation svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.home-rotation select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.home-rotation:has(select:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 .home-section-head .text-button {
   color: var(--ink-soft);
   font-weight: 600;
