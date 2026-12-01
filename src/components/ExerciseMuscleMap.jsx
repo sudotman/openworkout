@@ -29,7 +29,7 @@ const GROUP_TO_SLUGS = {
   'Upper Back': ['upper-back', 'trapezius'],
 }
 
-function slugsFor(groups) {
+export function slugsFor(groups) {
   return [...new Set(groups.flatMap((group) => GROUP_TO_SLUGS[group] || []))]
 }
 
@@ -44,7 +44,7 @@ function createMuscleData(exercise) {
   ]
 }
 
-function Figure({ side, data }) {
+function Figure({ side, data, colors = ['var(--muscle-secondary)', 'var(--accent)'] }) {
   return (
     <figure className="muscle-map-figure" aria-label={side}>
       <div aria-hidden="true">
@@ -52,7 +52,7 @@ function Figure({ side, data }) {
           data={data}
           side={side}
           gender="male"
-          colors={['var(--muscle-secondary)', 'var(--accent)']}
+          colors={colors}
           defaultFill="var(--muscle-body)"
           defaultStroke="var(--muscle-stroke)"
           defaultStrokeWidth={1.4}
@@ -101,5 +101,43 @@ export default function ExerciseMuscleMap({ exercise }) {
         </div>
       </div>
     </motion.section>
+  )
+}
+
+const VOLUME_COLORS = ['var(--muscle-low)', 'var(--muscle-secondary)', 'var(--accent)']
+
+/**
+ * Sets per muscle group → three heat levels relative to the busiest muscle.
+ * A slug shared by two groups (lower back: Back and Core) takes their sum.
+ */
+function createVolumeData(volume) {
+  const perSlug = new Map()
+  volume.forEach((sets, group) => {
+    slugsFor([group]).forEach((slug) => perSlug.set(slug, (perSlug.get(slug) || 0) + sets))
+  })
+  const max = Math.max(0, ...perSlug.values())
+  return [...perSlug].map(([slug, sets]) => ({
+    slug,
+    intensity: sets / max > 2 / 3 ? 3 : sets / max > 1 / 3 ? 2 : 1,
+  }))
+}
+
+/** Front and back figures shaded by how much each muscle was trained. */
+export function MuscleVolumeMap({ volume, label }) {
+  const data = useMemo(() => createVolumeData(volume), [volume])
+  return (
+    <div className="muscle-map muscle-map--volume" role="img" aria-label={label}>
+      <div className="muscle-map-figures">
+        <Figure side="front" data={data} colors={VOLUME_COLORS} />
+        <Figure side="back" data={data} colors={VOLUME_COLORS} />
+      </div>
+      <div className="muscle-map-scale" aria-hidden="true">
+        <span>Fewer sets</span>
+        <i className="muscle-map-swatch muscle-map-swatch--low" />
+        <i className="muscle-map-swatch muscle-map-swatch--secondary" />
+        <i className="muscle-map-swatch muscle-map-swatch--primary" />
+        <span>More</span>
+      </div>
+    </div>
   )
 }

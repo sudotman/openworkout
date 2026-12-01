@@ -3,6 +3,7 @@
   --muscle-body: color-mix(in srgb, var(--sidebar-text) 14%, var(--sidebar));
   --muscle-stroke: color-mix(in srgb, var(--sidebar) 82%, black);
   --muscle-border: color-mix(in srgb, var(--sidebar-text) 38%, var(--sidebar));
+  --muscle-low: color-mix(in srgb, var(--accent) 18%, var(--muscle-body));
   margin-top: 24px;
   overflow: hidden;
   color: var(--sidebar-text);
@@ -134,6 +135,43 @@
   .muscle-map-key {
     padding: 14px 0;
   }
+}
+
+.muscle-map-swatch--low {
+  background: var(--muscle-low);
+}
+
+/* Home: same figures, shaded by sets over a time range. */
+.muscle-map--volume {
+  margin: 4px 0 14px;
+}
+
+.muscle-map--volume .muscle-map-figures {
+  min-height: 0;
+  padding: 18px 20px 6px;
+}
+
+.muscle-map--volume .muscle-map-figure svg {
+  max-width: 112px;
+  height: 196px !important;
+}
+
+.muscle-map-scale {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 16px 14px;
+  gap: 6px;
+  color: color-mix(in srgb, var(--sidebar-text) 50%, transparent);
+  font: 500 var(--text-xs)/1 var(--sans);
+}
+
+.muscle-map-scale span:first-child {
+  margin-right: 2px;
+}
+
+.muscle-map-scale span:last-child {
+  margin-left: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

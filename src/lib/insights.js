@@ -122,17 +122,48 @@ export function splitRotation(routines, workouts, picked = null) {
 const workingSets = (item) =>
   (item.sets || []).filter((set) => set.completed && set.type !== 'warmup').length
 
+/** Windows the home screen can look back over; `null` days means all time. */
+export const MUSCLE_RANGES = Object.freeze([
+  { id: 'week', label: '7d', days: 7, column: 'Sets, 7 days' },
+  { id: 'month', label: 'Month', days: 30, column: 'Sets, 30 days' },
+  { id: 'all', label: 'All', days: null, column: 'Sets, all time' },
+])
+
+const rangeStart = (days, now) => (days == null ? -Infinity : startOfDay(now) - (days - 1) * DAY)
+
+/**
+ * Working sets per primary muscle group inside the window, cardio aside.
+ * Unlike muscleRecency this keeps every group (Calves, Forearms, Traps…), so
+ * the body map can light up whatever was trained.
+ *
+ * @returns {Map<string, number>}
+ */
+export function muscleVolume(workouts, exerciseMap, days = 7, now = Date.now()) {
+  const start = rangeStart(days, now)
+  const volume = new Map()
+  workouts.forEach((workout) => {
+    if (Date.parse(workout.startedAt) < start) return
+    workout.exercises?.forEach((item) => {
+      const exercise = exerciseMap.get(item.exerciseId)
+      if (!exercise?.primaryMuscle || isCardioExercise(exercise)) return
+      const sets = workingSets(item)
+      if (sets) volume.set(exercise.primaryMuscle, (volume.get(exercise.primaryMuscle) || 0) + sets)
+    })
+  })
+  return volume
+}
+
 /**
  * Per muscle: when it last had direct work and how many working sets it got
- * in the last seven days. Only the primary muscle counts — a bench press
- * isn't triceps training, and counting assists would hide exactly the gaps
- * this is meant to show. Most neglected first.
+ * in the window (seven days unless told otherwise). Only the primary muscle
+ * counts — a bench press isn't triceps training, and counting assists would
+ * hide exactly the gaps this is meant to show. Most neglected first.
  *
- * @returns {Array<{ muscle: string, lastAt: string | null, days: number | null, weekSets: number, stale: boolean }>}
+ * @returns {Array<{ muscle: string, lastAt: string | null, days: number | null, sets: number, stale: boolean }>}
  */
-export function muscleRecency(workouts, exerciseMap, now = Date.now()) {
-  const stats = new Map(TRACKED_MUSCLES.map((muscle) => [muscle, { muscle, lastAt: null, weekSets: 0 }]))
-  const weekStart = startOfDay(now) - 6 * DAY
+export function muscleRecency(workouts, exerciseMap, now = Date.now(), rangeDays = 7) {
+  const stats = new Map(TRACKED_MUSCLES.map((muscle) => [muscle, { muscle, lastAt: null, sets: 0 }]))
+  const start = rangeStart(rangeDays, now)
   workouts.forEach((workout) => {
     const at = Date.parse(workout.startedAt)
     workout.exercises?.forEach((item) => {
@@ -142,7 +173,7 @@ export function muscleRecency(workouts, exerciseMap, now = Date.now()) {
       const sets = workingSets(item)
       if (!sets) return
       if (!entry.lastAt || at > Date.parse(entry.lastAt)) entry.lastAt = workout.startedAt
-      if (at >= weekStart) entry.weekSets += sets
+      if (at >= start) entry.sets += sets
     })
   })
   return [...stats.values()]
@@ -151,7 +182,7 @@ export function muscleRecency(workouts, exerciseMap, now = Date.now()) {
       return { ...entry, days, stale: days == null || days >= STALE_AFTER_DAYS }
     })
     // Never trained ties at Infinity (NaN), and falls through to fewest sets.
-    .sort((left, right) => (right.days ?? Infinity) - (left.days ?? Infinity) || left.weekSets - right.weekSets)
+    .sort((left, right) => (right.days ?? Infinity) - (left.days ?? Infinity) || left.sets - right.sets)
 }
 
 /**

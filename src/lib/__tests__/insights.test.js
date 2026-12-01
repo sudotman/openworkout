@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agoLabel, daysSince, muscleRecency, rankRoutines, recentRecords, splitRotation, weekSummary } from '../insights.js'
+import { agoLabel, daysSince, muscleRecency, muscleVolume, rankRoutines, recentRecords, splitRotation, weekSummary } from '../insights.js'
 
 const NOW = new Date('2026-11-30T10:00:00').getTime()
 const daysAgo = (days, hour = 18) => {
@@ -70,13 +70,19 @@ describe('muscleRecency', () => {
   const byMuscle = Object.fromEntries(result.map((entry) => [entry.muscle, entry]))
 
   it('counts only completed working sets on the primary muscle', () => {
-    expect(byMuscle.Chest).toMatchObject({ days: 2, weekSets: 2, stale: false })
+    expect(byMuscle.Chest).toMatchObject({ days: 2, sets: 2, stale: false })
     expect(byMuscle.Triceps).toMatchObject({ days: null, stale: true })
     expect(byMuscle.Biceps.days).toBeNull()
   })
 
   it('leaves cardio out and marks a muscle stale after a week', () => {
-    expect(byMuscle.Legs).toMatchObject({ days: 10, weekSets: 0, stale: true })
+    expect(byMuscle.Legs).toMatchObject({ days: 10, sets: 0, stale: true })
+  })
+
+  it('counts sets over a longer window when asked', () => {
+    const month = Object.fromEntries(muscleRecency(workouts, exerciseMap, NOW, 30).map((entry) => [entry.muscle, entry]))
+    expect(month.Legs.sets).toBe(1)
+    expect(month.Chest.sets).toBe(2)
   })
 
   it('lists never-trained first, then longest since', () => {
@@ -136,5 +142,19 @@ describe('splitRotation', () => {
   it('falls back to the first folder, and files loose routines as Unfiled', () => {
     expect(splitRotation(routines, []).folder).toBe('PPL')
     expect(splitRotation(routines, [], 'Unfiled').rotation.map((routine) => routine.id)).toEqual(['r-loose'])
+  })
+})
+
+describe('muscleVolume', () => {
+  const workouts = [
+    workout(2, [['bench', [set(60, 8), set(60, 8)]]]),
+    workout(20, [['squat', [set(100, 5)]], ['run', [set(0, 0)]]]),
+    workout(90, [['curl', [set(10, 10)]]]),
+  ]
+
+  it('sums primary-muscle working sets inside the window, cardio aside', () => {
+    expect(Object.fromEntries(muscleVolume(workouts, exerciseMap, 7, NOW))).toEqual({ Chest: 2 })
+    expect(Object.fromEntries(muscleVolume(workouts, exerciseMap, 30, NOW))).toEqual({ Chest: 2, Legs: 1 })
+    expect(Object.fromEntries(muscleVolume(workouts, exerciseMap, null, NOW))).toEqual({ Chest: 2, Legs: 1, Biceps: 1 })
   })
 })

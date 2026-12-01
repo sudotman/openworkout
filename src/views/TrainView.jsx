@@ -1,7 +1,9 @@
+import { useMemo, useState } from 'react'
 import { ChevronDown, Download, Play, Plus } from 'lucide-react'
 import { formatDate } from '../lib/format.js'
-import { agoLabel, folderOf, muscleRecency, rankRoutines, recentRecords, weekSummary } from '../lib/insights.js'
+import { MUSCLE_RANGES, agoLabel, folderOf, muscleRecency, muscleVolume, rankRoutines, recentRecords, weekSummary } from '../lib/insights.js'
 import { formatLoad } from '../lib/base-weight.js'
+import { MuscleVolumeMap } from '../components/ExerciseMuscleMap.jsx'
 
 const HERO_EXERCISES = 6
 
@@ -40,7 +42,10 @@ export function TrainView({ workouts, rotation, setRotationFolder, unit, exercis
   const others = rankRoutines(rotation.others, workouts).sort(
     (left, right) => (right.lastAt ? Date.parse(right.lastAt) : -Infinity) - (left.lastAt ? Date.parse(left.lastAt) : -Infinity) || 0,
   )
-  const muscles = muscleRecency(workouts, exerciseMap)
+  const [rangeId, setRangeId] = useState('week')
+  const range = MUSCLE_RANGES.find((item) => item.id === rangeId) || MUSCLE_RANGES[0]
+  const muscles = muscleRecency(workouts, exerciseMap, Date.now(), range.days)
+  const volume = useMemo(() => muscleVolume(workouts, exerciseMap, range.days), [workouts, exerciseMap, range.days])
   const week = weekSummary(workouts)
   const records = recentRecords(workouts, exerciseMap).slice(0, 4)
   const hasHistory = workouts.length > 0
@@ -163,13 +168,26 @@ export function TrainView({ workouts, rotation, setRotationFolder, unit, exercis
             <section className="home-section">
               <header className="home-section-head">
                 <h2>Muscles</h2>
+                <div className="segmented-control home-range" role="group" aria-label="Time range">
+                  {MUSCLE_RANGES.map((item) => (
+                    <button
+                      key={item.id}
+                      className={item.id === range.id ? 'is-active' : ''}
+                      aria-pressed={item.id === range.id}
+                      onClick={() => setRangeId(item.id)}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
               </header>
+              <MuscleVolumeMap volume={volume} label={'Muscles trained, ' + range.column.replace('Sets, ', '')} />
               <table className="home-muscles">
                 <thead>
                   <tr>
                     <th scope="col"><span className="sr-only">Muscle</span></th>
                     <th scope="col">Last worked</th>
-                    <th scope="col">Sets, 7 days</th>
+                    <th scope="col">{range.column}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -177,7 +195,7 @@ export function TrainView({ workouts, rotation, setRotationFolder, unit, exercis
                     <tr key={entry.muscle} className={entry.stale ? 'is-stale' : ''}>
                       <th scope="row">{entry.muscle}</th>
                       <td>{agoLabel(entry.days)}</td>
-                      <td>{entry.weekSets}</td>
+                      <td>{entry.sets}</td>
                     </tr>
                   ))}
                 </tbody>
